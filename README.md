@@ -26,7 +26,7 @@ This isn't "generate an image of a cat". It's systematic prompt engineering that
 
 ### Conversational Agent with Structured Output
 
-The MEMOKI agent (`agents/memoki.py`) orchestrates a guided conversation using Gemini 2.5 Flash:
+The MEMOKI agent (`agents/memoki.py`) orchestrates a guided conversation using Gemini 3.5 Flash-Lite:
 
 - Adapts its questions based on the selected game mode (5 different parameter sets)
 - Collects theme, art style, and audience through natural conversation
@@ -45,22 +45,22 @@ User --> Streamlit UI --> MemokiAgent (Gemini Chat)
                     Mode-specific Prompt Builders
                               |
               Parallel Image Generation (ThreadPoolExecutor, 5 workers)
-                  Primary: Gemini 3 Pro | Fallback: Gemini 2.5 Flash
+                  Primary: Gemini 3 Pro | Fallback: Gemini 3.1 Flash Lite Image
                               |
                      Deck Assembly --> Play or Download
 ```
 
 - **Clean separation**: agents / prompts / tools / game logic / generators / knowledge bases / i18n
 - **Abstract generator interface** -- swap image backends without touching game logic
-- **Automatic fallback** -- if the primary model (Gemini 3 Pro) fails, falls back to Gemini 2.5 Flash
+- **Automatic fallback** -- if the primary model (Gemini 3 Pro) fails, falls back to Gemini 3.1 Flash Lite Image
 - **Parallel generation** -- 20-40 images generated concurrently via ThreadPoolExecutor
 - **Full i18n** -- bilingual UI with language-specific homonym knowledge bases
 
 ## Tech Stack
 
 - **Frontend**: Streamlit 1.39+
-- **Chat Model**: Google Gemini 2.5 Flash (agent orchestration)
-- **Image Model**: Google Gemini 3 Pro (primary) / Gemini 2.5 Flash (fallback)
+- **Chat Model**: Google Gemini 3.5 Flash-Lite (agent orchestration)
+- **Image Model**: Google Gemini 3 Pro (primary) / Gemini 3.1 Flash Lite Image (fallback)
 - **Language**: Python 3.11+
 - **i18n**: German & English (extensible)
 - **Key Libraries**: google-genai, Pillow, python-dotenv
@@ -97,7 +97,7 @@ memoki-prompt-engine/
   app_test.py             Test/QA mode -- all cards face-up for visual inspection
 
   agents/
-    memoki.py             Conversational agent (Gemini 2.5 Flash, JSON action output)
+    memoki.py             Conversational agent (Gemini 3.5 Flash-Lite, JSON action output)
 
   prompts/                <-- The core prompt engineering
     math_memory.py        320+ lines: number cards, shapes, dice, tally, domino

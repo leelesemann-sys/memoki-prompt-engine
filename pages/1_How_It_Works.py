@@ -281,7 +281,7 @@ def render_architecture():
     # Tech Stack Badges
     st.markdown("""
     <span class="tech-badge streamlit">Streamlit</span>
-    <span class="tech-badge gemini">Gemini 2.5 Flash</span>
+    <span class="tech-badge gemini">Gemini 3.5 Flash-Lite</span>
     <span class="tech-badge gemini">Gemini 3 Pro</span>
     <span class="tech-badge python">Python 3.11+</span>
     <span class="tech-badge prompt">Prompt Engineering</span>

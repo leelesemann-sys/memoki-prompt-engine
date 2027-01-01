@@ -306,7 +306,7 @@ Hinweis: "shape" nur bei mathe_abstrakt n\u00f6tig, bei anderen Modi weglassen.
     # Architecture page content
     "hiw.arch.pipeline.chat_agent": "\U0001f5e3\ufe0f Chat-Agent",
     "hiw.arch.pipeline.chat_agent_desc": (
-        "Der MEMOKI-Agent (Gemini 2.5 Flash) f\u00fchrt den User durch "
+        "Der MEMOKI-Agent (Gemini 3.5 Flash-Lite) f\u00fchrt den User durch "
         "die Konfiguration: Modus, Thema, Stil, Zielgruppe."
     ),
     "hiw.arch.pipeline.content": "\U0001f4cb Content-Generierung",
@@ -321,7 +321,7 @@ Hinweis: "shape" nur bei mathe_abstrakt n\u00f6tig, bei anderen Modi weglassen.
     ),
     "hiw.arch.pipeline.image_gen": "\U0001f3a8 Bild-Generierung",
     "hiw.arch.pipeline.image_gen_desc": (
-        "Gemini 3 Pro (Qualit\u00e4t) oder Gemini 2.5 Flash (Schnell) "
+        "Gemini 3 Pro (Qualit\u00e4t) oder Gemini 3.1 Flash Lite Image (Schnell) "
         "generiert die Kartenbilder parallel via ThreadPoolExecutor."
     ),
     "hiw.arch.pipeline.deck_assembly": "\U0001f0cf Deck-Assembly",
@@ -369,9 +369,9 @@ Hinweis: "shape" nur bei mathe_abstrakt n\u00f6tig, bei anderen Modi weglassen.
     "hiw.arch.models_table": """\
 | Modell | Aufgabe | Warum dieses Modell? |
 |--------|---------|---------------------|
-| Gemini 2.5 Flash | Chat-Agent, Objekt-Generierung | Schnell, g\u00fcnstig, gutes Sprachverst\u00e4ndnis |
+| Gemini 3.5 Flash-Lite | Chat-Agent, Objekt-Generierung | Schnell, g\u00fcnstig, gutes Sprachverst\u00e4ndnis |
 | Gemini 3 Pro | Bildgenerierung (Standard) | Beste Bildqualit\u00e4t, kreative Stile |
-| Gemini 2.5 Flash Image | Bildgenerierung (Schnell) | Schneller und g\u00fcnstiger f\u00fcr einfachere Motive |
+| Gemini 3.1 Flash Lite Image | Bildgenerierung (Schnell) | Schneller und g\u00fcnstiger f\u00fcr einfachere Motive |
 """,
 
     # Footer
@@ -396,7 +396,7 @@ MODE_DATA = {
         ),
         "how": [
             ("1. Thema w\u00e4hlen", "Der MEMOKI-Agent fragt nach Thema, Stil und Zielgruppe."),
-            ("2. Objekte generieren", "Gemini 2.5 Flash generiert eine Liste passender Objekte per LLM-Call."),
+            ("2. Objekte generieren", "Gemini 3.5 Flash-Lite generiert eine Liste passender Objekte per LLM-Call."),
             ("3. Prompts bauen", "<code>build_image_prompt()</code> erstellt f\u00fcr jedes Objekt einen optimierten Bild-Prompt."),
             ("4. Bilder erzeugen", "Gemini 3 Pro generiert die Kartenbilder parallel (ThreadPoolExecutor)."),
             ("5. Deck erstellen", "Jedes Bild wird verdoppelt, gemischt und als spielbares Deck ausgegeben."),

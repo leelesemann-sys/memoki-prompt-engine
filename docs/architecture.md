@@ -17,7 +17,7 @@ The app features a full internationalization (i18n) system with language-specifi
 graph TD
     User([User]) --> UI[Streamlit Frontend<br>app.py]
     UI --> Agent[MemokiAgent<br>agents/memoki.py]
-    Agent --> Gemini_Chat[Gemini 2.5 Flash<br>Chat Model]
+    Agent --> Gemini_Chat[Gemini 3.5 Flash-Lite<br>Chat Model]
     Gemini_Chat --> Agent
     Agent -->|JSON Action| Pipeline[Generation Pipeline]
     Pipeline --> Content[Content Generator<br>tools/content.py]
@@ -26,7 +26,7 @@ graph TD
     Prompts --> ImageGen[Image Generator<br>tools/image.py]
     ImageGen --> Gemini_Img[Gemini 3 Pro<br>Image Model]
     Gemini_Img --> ImageGen
-    ImageGen -->|Fallback| Gemini_Fast[Gemini 2.5 Flash<br>Image Fallback]
+    ImageGen -->|Fallback| Gemini_Fast[Gemini 3.1 Flash Lite Image<br>Image Fallback]
     ImageGen --> DeckBuilder[Deck Builder<br>game/deck.py]
     DeckBuilder --> UI
     KB[(Knowledge Bases<br>knowledge/*.json)] --> Content
@@ -118,7 +118,7 @@ Run with: `streamlit run app_test.py`
 
 **Size**: 158 lines | **Role**: Conversational orchestration
 
-The `MemokiAgent` class manages the conversation with the user using Gemini 2.5 Flash.
+The `MemokiAgent` class manages the conversation with the user using Gemini 3.5 Flash-Lite.
 
 **System prompt** responsibilities:
 - Guides the user through mode-specific parameter collection
@@ -157,9 +157,9 @@ Reads API keys from Streamlit Secrets (cloud) or `.env` (local) via the `_get_se
 | Setting | Value | Purpose |
 |---------|-------|---------|
 | `GOOGLE_API_KEY` | From env | API key for all Gemini models |
-| `GOOGLE_CHAT_MODEL` | `gemini-2.5-flash` | Agent chat model |
-| `GOOGLE_IMAGE_MODEL` | `gemini-3-pro-image-preview` | Primary image generation |
-| `GOOGLE_IMAGE_MODEL_FAST` | `gemini-2.5-flash-image` | Fallback image generation |
+| `GOOGLE_CHAT_MODEL` | `gemini-3.5-flash-lite` | Agent chat model |
+| `GOOGLE_IMAGE_MODEL` | `gemini-3-pro-image` | Primary image generation |
+| `GOOGLE_IMAGE_MODEL_FAST` | `gemini-3.1-flash-lite-image` | Fallback image generation |
 | `DEFAULT_PAIR_COUNT` | 6 | Default number of card pairs |
 | `IMAGE_SIZE` | `1024x1024` | Generated image dimensions |
 
@@ -226,7 +226,7 @@ def generate(self, prompt: str) -> Image.Image
 | `generate_objects()` | Generates a list of visually distinct objects for a theme | Classic mode |
 | `generate_countable_objects()` | Generates discrete, countable objects suitable for 1-10 on a card | Math Concrete mode |
 
-Both functions call Gemini 2.5 Flash with detailed prompts that include good/bad examples and return a JSON array of English object names.
+Both functions call Gemini 3.5 Flash-Lite with detailed prompts that include good/bad examples and return a JSON array of English object names.
 
 #### Knowledge base loaders
 
@@ -276,8 +276,8 @@ All prompts end with: centered on pure white background, no text, square format.
 #### Image generation
 
 `generate_card_image(prompt, use_fast=False)`:
-- **Primary**: Gemini 3 Pro (`gemini-3-pro-image-preview`) -- high quality
-- **Fallback**: Gemini 2.5 Flash (`gemini-2.5-flash-image`) -- faster, lower cost
+- **Primary**: Gemini 3 Pro (`gemini-3-pro-image`) -- high quality
+- **Fallback**: Gemini 3.1 Flash Lite Image (`gemini-3.1-flash-lite-image`) -- faster, lower cost
 - Returns a `PIL.Image` object
 - The app uses `ThreadPoolExecutor(max_workers=5)` for parallel generation
 
@@ -414,7 +414,7 @@ app.py (on JSON action received)
   +--> ThreadPoolExecutor (max_workers=5)
   |      +--> generate_card_image(prompt, use_fast=False)
   |      |      Primary:  Gemini 3 Pro
-  |      |      Fallback: Gemini 2.5 Flash (on failure)
+  |      |      Fallback: Gemini 3.1 Flash Lite Image (on failure)
   |      +--> ... (parallel for all cards)
   |
   +--> Deck.build_*() assembles Card objects with images

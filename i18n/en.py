@@ -306,7 +306,7 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     # Architecture page content
     "hiw.arch.pipeline.chat_agent": "\U0001f5e3\ufe0f Chat Agent",
     "hiw.arch.pipeline.chat_agent_desc": (
-        "The MEMOKI agent (Gemini 2.5 Flash) guides the user through "
+        "The MEMOKI agent (Gemini 3.5 Flash-Lite) guides the user through "
         "the configuration: mode, theme, style, audience."
     ),
     "hiw.arch.pipeline.content": "\U0001f4cb Content Generation",
@@ -321,7 +321,7 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     ),
     "hiw.arch.pipeline.image_gen": "\U0001f3a8 Image Generation",
     "hiw.arch.pipeline.image_gen_desc": (
-        "Gemini 3 Pro (quality) or Gemini 2.5 Flash (fast) "
+        "Gemini 3 Pro (quality) or Gemini 3.1 Flash Lite Image (fast) "
         "generates card images in parallel via ThreadPoolExecutor."
     ),
     "hiw.arch.pipeline.deck_assembly": "\U0001f0cf Deck Assembly",
@@ -369,9 +369,9 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     "hiw.arch.models_table": """\
 | Model | Task | Why this model? |
 |-------|------|-----------------|
-| Gemini 2.5 Flash | Chat agent, object generation | Fast, affordable, good language understanding |
+| Gemini 3.5 Flash-Lite | Chat agent, object generation | Fast, affordable, good language understanding |
 | Gemini 3 Pro | Image generation (standard) | Best image quality, creative styles |
-| Gemini 2.5 Flash Image | Image generation (fast) | Faster and cheaper for simpler subjects |
+| Gemini 3.1 Flash Lite Image | Image generation (fast) | Faster and cheaper for simpler subjects |
 """,
 
     # Footer
@@ -396,7 +396,7 @@ MODE_DATA = {
         ),
         "how": [
             ("1. Choose theme", "The MEMOKI agent asks for theme, style and audience."),
-            ("2. Generate objects", "Gemini 2.5 Flash generates a list of matching objects via LLM call."),
+            ("2. Generate objects", "Gemini 3.5 Flash-Lite generates a list of matching objects via LLM call."),
             ("3. Build prompts", "<code>build_image_prompt()</code> creates an optimized image prompt for each object."),
             ("4. Generate images", "Gemini 3 Pro generates the card images in parallel (ThreadPoolExecutor)."),
             ("5. Build deck", "Each image is duplicated, shuffled and presented as a playable deck."),
