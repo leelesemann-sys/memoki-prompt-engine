@@ -24,7 +24,7 @@ graph TD
     Pipeline --> Prompts[Prompt Builders<br>prompts/*.py]
     Content -->|Objects / Knowledge| Prompts
     Prompts --> ImageGen[Image Generator<br>tools/image.py]
-    ImageGen --> Gemini_Img[Gemini 3 Pro<br>Image Model]
+    ImageGen --> Gemini_Img[Nano Banana 3<br>Image Model]
     Gemini_Img --> ImageGen
     ImageGen -->|Fallback| Gemini_Fast[Gemini 3.1 Flash Lite Image<br>Image Fallback]
     ImageGen --> DeckBuilder[Deck Builder<br>game/deck.py]
@@ -158,7 +158,7 @@ Reads API keys from Streamlit Secrets (cloud) or `.env` (local) via the `_get_se
 |---------|-------|---------|
 | `GOOGLE_API_KEY` | From env | API key for all Gemini models |
 | `GOOGLE_CHAT_MODEL` | `gemini-3.5-flash-lite` | Agent chat model |
-| `GOOGLE_IMAGE_MODEL` | `gemini-3-pro-image` | Primary image generation |
+| `GOOGLE_IMAGE_MODEL` | `gemini-nano-banana-3` | Primary image generation |
 | `GOOGLE_IMAGE_MODEL_FAST` | `gemini-3.1-flash-lite-image` | Fallback image generation |
 | `DEFAULT_PAIR_COUNT` | 6 | Default number of card pairs |
 | `IMAGE_SIZE` | `1024x1024` | Generated image dimensions |
@@ -209,7 +209,7 @@ def generate(self, prompt: str) -> Image.Image
 
 #### generators/nano_banana.py -- Gemini Implementation
 
-`NanoBananaGenerator` implements `ImageGenerator` using Gemini 3 Pro's native image generation via `response_modalities=["IMAGE"]`.
+`NanoBananaGenerator` implements `ImageGenerator` using Nano Banana 3's native image generation via `response_modalities=["IMAGE"]`.
 
 > **Note**: In practice, `app.py` uses `tools/image.py:generate_card_image()` directly (which includes fallback logic) rather than this class. The generator class exists as a clean abstraction for potential future backends.
 
@@ -276,7 +276,7 @@ All prompts end with: centered on pure white background, no text, square format.
 #### Image generation
 
 `generate_card_image(prompt, use_fast=False)`:
-- **Primary**: Gemini 3 Pro (`gemini-3-pro-image`) -- high quality
+- **Primary**: Nano Banana 3 (`gemini-nano-banana-3`) -- accurate counting, low cost
 - **Fallback**: Gemini 3.1 Flash Lite Image (`gemini-3.1-flash-lite-image`) -- faster, lower cost
 - Returns a `PIL.Image` object
 - The app uses `ThreadPoolExecutor(max_workers=5)` for parallel generation
@@ -413,7 +413,7 @@ app.py (on JSON action received)
   |
   +--> ThreadPoolExecutor (max_workers=5)
   |      +--> generate_card_image(prompt, use_fast=False)
-  |      |      Primary:  Gemini 3 Pro
+  |      |      Primary:  Nano Banana 3
   |      |      Fallback: Gemini 3.1 Flash Lite Image (on failure)
   |      +--> ... (parallel for all cards)
   |

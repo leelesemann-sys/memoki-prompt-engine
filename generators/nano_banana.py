@@ -1,4 +1,4 @@
-"""Google Nano Banana Pro (Gemini) Bildgenerator."""
+"""Google Nano Banana 3 (Gemini) Bildgenerator."""
 
 import io
 from PIL import Image
@@ -21,7 +21,7 @@ class NanoBananaGenerator(ImageGenerator):
         self.model = GOOGLE_IMAGE_MODEL
 
     def generate(self, prompt: str) -> Image.Image:
-        """Generiert ein Bild mit Gemini (Nano Banana Pro).
+        """Generiert ein Bild mit Gemini (Nano Banana 3).
 
         Args:
             prompt: Beschreibung des gewünschten Bildes.

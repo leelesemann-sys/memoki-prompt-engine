@@ -321,7 +321,7 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     ),
     "hiw.arch.pipeline.image_gen": "\U0001f3a8 Image Generation",
     "hiw.arch.pipeline.image_gen_desc": (
-        "Gemini 3 Pro (quality) or Gemini 3.1 Flash Lite Image (fast) "
+        "Nano Banana 3 (quality) or Gemini 3.1 Flash Lite Image (fast) "
         "generates card images in parallel via ThreadPoolExecutor."
     ),
     "hiw.arch.pipeline.deck_assembly": "\U0001f0cf Deck Assembly",
@@ -370,7 +370,7 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
 | Model | Task | Why this model? |
 |-------|------|-----------------|
 | Gemini 3.5 Flash-Lite | Chat agent, object generation | Fast, affordable, good language understanding |
-| Gemini 3 Pro | Image generation (standard) | Best image quality, creative styles |
+| Nano Banana 3 | Image generation (standard) | Accurate counting, low cost, clean subjects |
 | Gemini 3.1 Flash Lite Image | Image generation (fast) | Faster and cheaper for simpler subjects |
 """,
 
@@ -398,7 +398,7 @@ MODE_DATA = {
             ("1. Choose theme", "The MEMOKI agent asks for theme, style and audience."),
             ("2. Generate objects", "Gemini 3.5 Flash-Lite generates a list of matching objects via LLM call."),
             ("3. Build prompts", "<code>build_image_prompt()</code> creates an optimized image prompt for each object."),
-            ("4. Generate images", "Gemini 3 Pro generates the card images in parallel (ThreadPoolExecutor)."),
+            ("4. Generate images", "Nano Banana 3 generates the card images in parallel (ThreadPoolExecutor)."),
             ("5. Build deck", "Each image is duplicated, shuffled and presented as a playable deck."),
         ],
         "prompt_engineering": [
