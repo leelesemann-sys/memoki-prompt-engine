@@ -21,7 +21,7 @@ def _get_secret(key: str, default: str = "") -> str:
 # Google AI Studio (Gemini)
 GOOGLE_API_KEY = _get_secret("GOOGLE_API_KEY")
 GOOGLE_CHAT_MODEL = "gemini-3.5-flash-lite"  # Text-Chat für MEMOKI Agent
-GOOGLE_IMAGE_MODEL = "gemini-3-pro-image"
+GOOGLE_IMAGE_MODEL = "gemini-nano-banana-3"
 GOOGLE_IMAGE_MODEL_FAST = "gemini-3.1-flash-lite-image"  # Fallback, falls das Hauptmodell fehlschlägt
 
 # Spielfeld-Defaults

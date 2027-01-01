@@ -78,7 +78,7 @@ llm-semantic-memory/
 |------------|-------------|---------|
 | Frontend | Streamlit | Custom CSS (Nunito Font, Gradient-BG, Mode-Cards) |
 | Chat-Agent | Google Gemini 3.5 Flash-Lite | System-Prompt, Multi-Turn-Chat |
-| Bildgenerierung (Standard) | Google Gemini 3 Pro | `gemini-3-pro-image` |
+| Bildgenerierung (Standard) | Google Nano Banana 3 | `gemini-nano-banana-3` |
 | Bildgenerierung (Fallback) | Google Gemini 3.1 Flash Lite Image | `gemini-3.1-flash-lite-image` |
 | Sprache | Python 3.12 | Windows, VS Code |
 | Config | python-dotenv | `.env` fuer API-Keys |
@@ -225,8 +225,24 @@ Spezial-Shapes haben `special_handling`.
 
 ### Bildgenerierung
 - Parallel mit `ThreadPoolExecutor` (5 Worker)
-- Fallback: Gemini 3 Pro → Gemini 3.1 Flash Lite Image
+- Fallback: Nano Banana 3 → Gemini 3.1 Flash Lite Image
 - Fortschrittsanzeige mit `st.progress()`
+
+### Modellvergleich (01.01.2027)
+
+Je 12 Karten pro Modell, erzeugt mit den Prompts der App (Cartoon, Kinder, 1024x1024), ein Bild pro Motiv.
+
+| Kriterium | `gemini-3-pro-image` | `gemini-nano-banana-3` |
+|---|---|---|
+| Anzahl korrekt (7 und 10 Aepfel, 13 Schuhe, 17 Baelle, 11 Kreise, Wuerfel 9, Domino 11, Strichliste 8) | 7 von 8 (20 statt 17 Baelle) | 8 von 8 |
+| Auffaelligkeiten | Rahmen um Karten, Gesichter auf Bank und Aepfeln, gemischte Schuhfarben | Wiese unter der Bank, Sternchen an der Strichliste, beiger Grund bei Kreisen |
+| Zeit pro Bild | ca. 12 s | ca. 10 s |
+| Listenpreis pro Bild | 0,134 USD | 0,0336 USD |
+| 20 Bilder | 2,68 USD | 0,67 USD |
+
+**Entscheidung:** `gemini-nano-banana-3` als Hauptmodell fuer alle Modi, `gemini-3.1-flash-lite-image` als Fallback.
+
+**Grenze:** Kleine Stichprobe. Zaehlfehler bleiben moeglich, vor allem bei grossen Mengen. Sicher waere nur, ein Objekt einmal zu erzeugen und per Code N-mal zu platzieren.
 
 ---
 
@@ -276,7 +292,7 @@ Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) – schnell und guenstig 
 ### Model-Strings (`config/settings.py`)
 ```python
 GOOGLE_CHAT_MODEL = "gemini-3.5-flash-lite"           # Agent-Chat
-GOOGLE_IMAGE_MODEL = "gemini-3-pro-image" # Bildgenerierung (Standard)
+GOOGLE_IMAGE_MODEL = "gemini-nano-banana-3" # Bildgenerierung (Standard)
 GOOGLE_IMAGE_MODEL_FAST = "gemini-3.1-flash-lite-image" # Bildgenerierung (Fallback)
 ```
 

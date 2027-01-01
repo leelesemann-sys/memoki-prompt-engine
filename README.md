@@ -45,14 +45,14 @@ User --> Streamlit UI --> MemokiAgent (Gemini Chat)
                     Mode-specific Prompt Builders
                               |
               Parallel Image Generation (ThreadPoolExecutor, 5 workers)
-                  Primary: Gemini 3 Pro | Fallback: Gemini 3.1 Flash Lite Image
+                  Primary: Nano Banana 3 | Fallback: Gemini 3.1 Flash Lite Image
                               |
                      Deck Assembly --> Play or Download
 ```
 
 - **Clean separation**: agents / prompts / tools / game logic / generators / knowledge bases / i18n
 - **Abstract generator interface** -- swap image backends without touching game logic
-- **Automatic fallback** -- if the primary model (Gemini 3 Pro) fails, falls back to Gemini 3.1 Flash Lite Image
+- **Automatic fallback** -- if the primary model (Nano Banana 3) fails, falls back to Gemini 3.1 Flash Lite Image
 - **Parallel generation** -- 20-40 images generated concurrently via ThreadPoolExecutor
 - **Full i18n** -- bilingual UI with language-specific homonym knowledge bases
 
@@ -60,7 +60,7 @@ User --> Streamlit UI --> MemokiAgent (Gemini Chat)
 
 - **Frontend**: Streamlit 1.39+
 - **Chat Model**: Google Gemini 3.5 Flash-Lite (agent orchestration)
-- **Image Model**: Google Gemini 3 Pro (primary) / Gemini 3.1 Flash Lite Image (fallback)
+- **Image Model**: Google Nano Banana 3 (primary) / Gemini 3.1 Flash Lite Image (fallback)
 - **Language**: Python 3.11+
 - **i18n**: German & English (extensible)
 - **Key Libraries**: google-genai, Pillow, python-dotenv
@@ -116,7 +116,7 @@ memoki-prompt-engine/
 
   generators/
     base.py               Abstract ImageGenerator interface
-    nano_banana.py        Gemini 3 Pro implementation
+    nano_banana.py        Nano Banana 3 implementation
 
   knowledge/
     teekesselchen_de.json 130 curated German homonyms
