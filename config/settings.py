@@ -27,3 +27,5 @@ GOOGLE_IMAGE_MODEL_FAST = "gemini-3.1-flash-lite-image"  # Fallback, falls das H
 # Spielfeld-Defaults
 DEFAULT_PAIR_COUNT = 6  # Anzahl Kartenpaare
 IMAGE_SIZE = "1024x1024"
+IMAGE_WORKERS = 10  # Gleichzeitig erzeugte Bilder pro Kartenset
+FLIP_BACK_SECONDS = 2.0  # So lange bleiben zwei nicht passende Karten offen

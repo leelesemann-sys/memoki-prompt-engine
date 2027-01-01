@@ -4,15 +4,12 @@ Streamlit frontend for the Memory card game generator with AI-generated images.
 2-column layout: Left configuration, Right chat + game board.
 """
 
-import io
-import base64
 import random
-import zipfile
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import streamlit as st
-import streamlit.components.v1 as components
-from PIL import Image
 
+from config.settings import FLIP_BACK_SECONDS, IMAGE_WORKERS
 from i18n import t, get_lang, render_lang_selector
 from agents.memoki import MemokiAgent
 from tools.content import generate_objects, generate_countable_objects, load_teekesselchen, load_math_shape, load_pairs, load_pairs_themes
@@ -182,7 +179,7 @@ st.markdown("""
     }
 
     /* Aktions-Buttons: Zeile die den Download-Button enthält */
-    [data-testid="stHorizontalBlock"]:has(.stDownloadButton) button,
+    .st-key-action_bar .stColumn .stButton > button,
     [data-testid="stHorizontalBlock"]:has(.stDownloadButton) .stDownloadButton button {
         height: 38px !important;
         padding: 0 0.6rem !important;
@@ -254,7 +251,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ── Sidebar-Fixes per JS ─────────────────────────────────────────────────────
-components.html("""
+st.iframe("""
 <script>
 (function fix() {
     const doc = window.parent.document;
@@ -286,17 +283,7 @@ components.html("""
     }
 })();
 </script>
-""", height=0)
-
-
-# ============================
-# HELPER: PIL Image → base64
-# ============================
-def img_to_base64(img: Image.Image) -> str:
-    """Konvertiert PIL Image zu base64-String für HTML."""
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return base64.b64encode(buf.getvalue()).decode()
+""", height=1)
 
 
 # ============================
@@ -362,7 +349,7 @@ with left_col:
         st.button(
             mode_name,
             key=f"mode_{mk}",
-            use_container_width=True,
+            width="stretch",
             on_click=_select_mode,
             args=(mk,),
         )
@@ -428,155 +415,178 @@ if not st.session_state.messages:
 
 
 # ============================
+# SPIELFELD
+# ============================
+def _reset_game(view_mode: str):
+    """Setzt den Spielstand zurück und wechselt die Ansicht."""
+    st.session_state.flipped = set()
+    st.session_state.matched = set()
+    st.session_state.first_pick = None
+    st.session_state.pending_flip_back = None
+    st.session_state.moves = 0
+    st.session_state.view_mode = view_mode
+
+
+def _start_game():
+    """Callback: mischen und spielen."""
+    random.shuffle(st.session_state.deck.cards)
+    _reset_game("play")
+
+
+def _show_cards():
+    """Callback: Kartenübersicht zeigen."""
+    st.session_state.view_mode = "preview"
+
+
+def _flip_back():
+    """Dreht zwei nicht passende Karten wieder um."""
+    if st.session_state.pending_flip_back:
+        st.session_state.flipped.difference_update(st.session_state.pending_flip_back)
+        st.session_state.pending_flip_back = None
+
+
+def _on_card_click(idx):
+    """Callback: Karte anklicken."""
+    _flip_back()
+
+    if st.session_state.first_pick is None:
+        st.session_state.first_pick = idx
+        st.session_state.flipped.add(idx)
+    else:
+        first = st.session_state.first_pick
+        st.session_state.flipped.add(idx)
+        st.session_state.moves += 1
+
+        deck = st.session_state.deck
+        if deck.cards[first].pair_id == deck.cards[idx].pair_id:
+            st.session_state.matched.add(deck.cards[idx].pair_id)
+        else:
+            st.session_state.pending_flip_back = (first, idx)
+            st.session_state.flip_back_at = time.monotonic() + FLIP_BACK_SECONDS
+
+        st.session_state.first_pick = None
+
+
+@st.fragment(run_every=0.5)
+def _flip_back_timer():
+    """Dreht nicht passende Karten nach Ablauf der Zeit um.
+
+    Eigenes Fragment statt time.sleep(), damit ein schneller Klick auf die
+    nächste Karte nicht warten muss.
+    """
+    if st.session_state.pending_flip_back and time.monotonic() >= st.session_state.flip_back_at:
+        _flip_back()
+        st.rerun()
+
+
+@st.fragment
+def render_game():
+    """Spielfeld als Fragment: Klicks laden nur diesen Teil neu, nicht die ganze Seite."""
+    deck = st.session_state.deck
+    total_pairs = len(deck.cards) // 2
+
+    # --- Aktions-Buttons ---
+    action_bar = st.container(key="action_bar")
+    btn_col1, btn_col2, btn_col3 = action_bar.columns(3)
+    with btn_col1:
+        st.button(t("btn.shuffle_play"), width="stretch", on_click=_start_game)
+    with btn_col2:
+        st.button(t("btn.show_cards"), width="stretch", on_click=_show_cards)
+    with btn_col3:
+        st.download_button(
+            t("btn.download_zip"),
+            data=deck.to_zip,  # wird erst beim Klick erzeugt
+            file_name=t("btn.download_filename"),
+            mime="application/zip",
+            on_click="ignore",
+            width="stretch",
+        )
+
+    # === PREVIEW-MODUS ===
+    if st.session_state.view_mode == "preview":
+        st.markdown(f"""
+        <div class="progress-box">
+            <strong>{t("preview.title")}</strong> &nbsp;|&nbsp;
+            {t("preview.pairs_sorted", total_pairs=total_pairs)}
+        </div>
+        """, unsafe_allow_html=True)
+
+        sorted_cards = sorted(deck.cards, key=lambda c: (c.pair_id, c.label))
+        cols_per_row = 5 if total_pairs <= 10 else 8
+        cols = st.columns(cols_per_row)
+
+        for idx, card in enumerate(sorted_cards):
+            col = cols[idx % cols_per_row]
+            with col:
+                if card.image is not None:
+                    st.markdown(
+                        f'<div class="memory-card" style="border: 2px solid #ddd;">'
+                        f'<img src="{card.thumbnail_uri}" />'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(t("preview.no_image"))
+                st.caption(f"#{card.pair_id} – {card.label}")
+
+    # === SPIEL-MODUS ===
+    else:
+        found = len(st.session_state.matched)
+        st.markdown(f"""
+        <div class="progress-box">
+            <strong>{t("play.title")}</strong> &nbsp;|&nbsp;
+            {t("play.pairs_found", found=found, total_pairs=total_pairs)} &nbsp;|&nbsp;
+            {t("play.moves", moves=st.session_state.moves)}
+        </div>
+        """, unsafe_allow_html=True)
+
+        # Karten als Grid
+        cols_per_row = 5 if total_pairs <= 10 else 8
+        cols = st.columns(cols_per_row)
+
+        for idx, card in enumerate(deck.cards):
+            col = cols[idx % cols_per_row]
+            with col:
+                is_matched = card.pair_id in st.session_state.matched
+                is_flipped = idx in st.session_state.flipped or is_matched
+
+                if is_flipped and card.image is not None:
+                    border = "3px solid #2ed573" if is_matched else "2px solid #ddd"
+                    st.markdown(
+                        f'<div class="memory-card" style="border: {border};">'
+                        f'<img src="{card.thumbnail_uri}" />'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.button(
+                        "🎴", key=f"card_{idx}",
+                        width="stretch",
+                        on_click=_on_card_click, args=(idx,),
+                    )
+
+        # Spiel gewonnen?
+        if found == total_pairs:
+            st.success(t("play.won", total_pairs=total_pairs, moves=st.session_state.moves))
+            if st.button(t("btn.new_game")):
+                st.session_state.deck = None
+                st.session_state.messages = []
+                _reset_game("preview")
+                st.session_state.agent = MemokiAgent(mode=mode_key, pair_count=num_pairs, lang=lang)
+                st.rerun()
+
+        # Nicht passende Karten nach kurzer Zeit von selbst umdrehen
+        if st.session_state.pending_flip_back:
+            _flip_back_timer()
+
+
+# ============================
 # RECHTE SPALTE: Chat + Spiel
 # ============================
 with right_col:
     # Wenn Deck vorhanden → Spielfeld anzeigen
     if st.session_state.deck is not None:
-        deck = st.session_state.deck
-        total_pairs = len(deck.cards) // 2
-
-        # --- ZIP für Download vorbereiten ---
-        sorted_for_zip = sorted(deck.cards, key=lambda c: (c.pair_id, c.label))
-        zip_buf = io.BytesIO()
-        with zipfile.ZipFile(zip_buf, "w", zipfile.ZIP_DEFLATED) as zf:
-            for card in sorted_for_zip:
-                if card.image is not None:
-                    img_buf = io.BytesIO()
-                    card.image.save(img_buf, format="PNG")
-                    safe_label = card.label.replace(" ", "_").replace("/", "-")
-                    zf.writestr(f"Paar{card.pair_id:02d}_{safe_label}.png", img_buf.getvalue())
-
-        # --- Aktions-Buttons ---
-        action_bar = st.container(key="action_bar")
-        btn_col1, btn_col2, btn_col3 = action_bar.columns(3)
-        with btn_col1:
-            if st.button(t("btn.shuffle_play"), use_container_width=True):
-                random.shuffle(deck.cards)
-                st.session_state.flipped = set()
-                st.session_state.matched = set()
-                st.session_state.first_pick = None
-                st.session_state.pending_flip_back = None
-                st.session_state.moves = 0
-                st.session_state.view_mode = "play"
-                st.rerun()
-        with btn_col2:
-            if st.button(t("btn.show_cards"), use_container_width=True):
-                st.session_state.view_mode = "preview"
-                st.rerun()
-        with btn_col3:
-            st.download_button(
-                t("btn.download_zip"),
-                data=zip_buf.getvalue(),
-                file_name=t("btn.download_filename"),
-                mime="application/zip",
-                use_container_width=True,
-            )
-
-        # === PREVIEW-MODUS ===
-        if st.session_state.view_mode == "preview":
-            st.markdown(f"""
-            <div class="progress-box">
-                <strong>{t("preview.title")}</strong> &nbsp;|&nbsp;
-                {t("preview.pairs_sorted", total_pairs=total_pairs)}
-            </div>
-            """, unsafe_allow_html=True)
-
-            sorted_cards = sorted(deck.cards, key=lambda c: (c.pair_id, c.label))
-            cols_per_row = 5 if total_pairs <= 10 else 8
-            cols = st.columns(cols_per_row)
-
-            for idx, card in enumerate(sorted_cards):
-                col = cols[idx % cols_per_row]
-                with col:
-                    if card.image is not None:
-                        b64 = img_to_base64(card.image)
-                        st.markdown(
-                            f'<div class="memory-card" style="border: 2px solid #ddd;">'
-                            f'<img src="data:image/png;base64,{b64}" />'
-                            f'</div>',
-                            unsafe_allow_html=True,
-                        )
-                    else:
-                        st.markdown(t("preview.no_image"))
-                    st.caption(f"#{card.pair_id} – {card.label}")
-
-        # === SPIEL-MODUS ===
-        else:
-            found = len(st.session_state.matched)
-            st.markdown(f"""
-            <div class="progress-box">
-                <strong>{t("play.title")}</strong> &nbsp;|&nbsp;
-                {t("play.pairs_found", found=found, total_pairs=total_pairs)} &nbsp;|&nbsp;
-                {t("play.moves", moves=st.session_state.moves)}
-            </div>
-            """, unsafe_allow_html=True)
-
-            # Callback: Karte anklicken
-            def _on_card_click(idx):
-                if st.session_state.pending_flip_back:
-                    a, b = st.session_state.pending_flip_back
-                    st.session_state.flipped.discard(a)
-                    st.session_state.flipped.discard(b)
-                    st.session_state.pending_flip_back = None
-
-                if st.session_state.first_pick is None:
-                    st.session_state.first_pick = idx
-                    st.session_state.flipped.add(idx)
-                else:
-                    first = st.session_state.first_pick
-                    st.session_state.flipped.add(idx)
-                    st.session_state.moves += 1
-
-                    deck = st.session_state.deck
-                    if deck.cards[first].pair_id == deck.cards[idx].pair_id:
-                        st.session_state.matched.add(deck.cards[idx].pair_id)
-                    else:
-                        st.session_state.pending_flip_back = (first, idx)
-
-                    st.session_state.first_pick = None
-
-            # Karten als Grid
-            cols_per_row = 5 if total_pairs <= 10 else 8
-            cols = st.columns(cols_per_row)
-
-            for idx, card in enumerate(deck.cards):
-                col = cols[idx % cols_per_row]
-                with col:
-                    is_matched = card.pair_id in st.session_state.matched
-                    is_flipped = idx in st.session_state.flipped or is_matched
-
-                    if is_flipped and card.image is not None:
-                        b64 = img_to_base64(card.image)
-                        border = "3px solid #2ed573" if is_matched else "2px solid #ddd"
-                        st.markdown(
-                            f'<div class="memory-card" style="border: {border};">'
-                            f'<img src="data:image/png;base64,{b64}" />'
-                            f'</div>',
-                            unsafe_allow_html=True,
-                        )
-                    else:
-                        st.button(
-                            "🎴", key=f"card_{idx}",
-                            use_container_width=True,
-                            on_click=_on_card_click, args=(idx,),
-                        )
-
-            # Spiel gewonnen?
-            if found == total_pairs:
-                st.success(t("play.won", total_pairs=total_pairs, moves=st.session_state.moves))
-                if st.button(t("btn.new_game")):
-                    st.session_state.deck = None
-                    st.session_state.messages = []
-                    st.session_state.flipped = set()
-                    st.session_state.matched = set()
-                    st.session_state.first_pick = None
-                    st.session_state.pending_flip_back = None
-                    st.session_state.moves = 0
-                    st.session_state.view_mode = "preview"
-                    st.session_state.agent = MemokiAgent(mode=mode_key, pair_count=num_pairs, lang=lang)
-                    st.rerun()
-
+        render_game()
         st.markdown("---")
 
     # Chat-Interface
@@ -588,7 +598,7 @@ with right_col:
             st.markdown(msg["content"])
 
     # Auto-Scroll
-    components.html("""
+    st.iframe("""
     <script>
         setTimeout(function() {
             const doc = window.parent.document;
@@ -656,7 +666,7 @@ with right_col:
             done = 0
             total = len(jobs)
             progress = st.progress(0, text=t("gen.progress", label=total_label))
-            with ThreadPoolExecutor(max_workers=5) as pool:
+            with ThreadPoolExecutor(max_workers=IMAGE_WORKERS) as pool:
                 futures = {pool.submit(_gen_one_img, j): j[0] for j in jobs}
                 for future in as_completed(futures):
                     idx, label, img, warn = future.result()

@@ -1,7 +1,6 @@
 """MEMOKI – How it Works: Dokumentation der Architektur und Spielmodi."""
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 from i18n import t, get_mode_data, render_lang_selector
 
@@ -203,7 +202,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ── Sidebar-Fixes per JS (CSS-Selektoren greifen nicht zuverlässig) ──────────
-components.html("""
+st.iframe("""
 <script>
 (function fix() {
     const doc = window.parent.document;
@@ -239,7 +238,7 @@ components.html("""
     }
 })();
 </script>
-""", height=0)
+""", height=1)
 
 # ── Navigation ───────────────────────────────────────────────────────────────
 

@@ -192,6 +192,14 @@ The `Deck` class holds a list of `Card` objects and provides five class-method b
 
 All builders shuffle the deck before returning.
 
+#### Performance
+
+Streamlit reruns the script on every click, so expensive work is done only once:
+- `Card.thumbnail_uri` caches a 400 px JPEG per card for display
+- `Deck.to_zip()` builds the full-resolution download on first click and caches it
+- `render_game()` in `app.py` is an `@st.fragment`, so card clicks rerun only the board
+- `_flip_back_timer()` is a separate fragment that turns two non-matching cards over after `FLIP_BACK_SECONDS` without blocking clicks
+
 #### game/session.py -- GameSession
 
 Tracks game state: `deck`, `moves`, `pairs_found`, `is_finished`.
@@ -279,7 +287,7 @@ All prompts end with: centered on pure white background, no text, square format.
 - **Primary**: Nano Banana 3 (`gemini-nano-banana-3`) -- accurate counting, low cost
 - **Fallback**: Gemini 3.1 Flash Lite Image (`gemini-3.1-flash-lite-image`) -- faster, lower cost
 - Returns a `PIL.Image` object
-- The app uses `ThreadPoolExecutor(max_workers=5)` for parallel generation
+- The app uses `ThreadPoolExecutor(max_workers=IMAGE_WORKERS)` for parallel generation
 
 ---
 
@@ -411,7 +419,7 @@ app.py (on JSON action received)
   |
   +--> Build prompts (mode-specific prompt builder)
   |
-  +--> ThreadPoolExecutor (max_workers=5)
+  +--> ThreadPoolExecutor (max_workers=IMAGE_WORKERS)
   |      +--> generate_card_image(prompt, use_fast=False)
   |      |      Primary:  Nano Banana 3
   |      |      Fallback: Gemini 3.1 Flash Lite Image (on failure)
@@ -538,12 +546,11 @@ The app reads secrets via `st.secrets` when deployed on Streamlit Cloud. Add `GO
 ### Dependencies
 
 ```
-streamlit>=1.39.0
-openai>=1.10.0
-google-genai>=1.0.0
-python-dotenv>=1.0.0
-Pillow>=10.0.0
+streamlit==1.69.0
+google-genai==3.12.0
+python-dotenv==1.2.5
+Pillow==13.0.0
 ```
 
-> Note: `openai` is listed as a dependency but not actively used -- Gemini handles all LLM tasks.
-> Note: `streamlit>=1.39.0` is required for `st.pills` (used for the language selector).
+> Note: versions are pinned so Streamlit Cloud cannot pull in a breaking release. Test locally before raising them.
+> Note: requires Python 3.11 or newer.
