@@ -1,6 +1,8 @@
 """Deck-Generierung und -Verwaltung."""
 
+import io
 import random
+import zipfile
 
 from game.card import Card
 from i18n import t
@@ -15,6 +17,7 @@ class Deck:
 
     def __init__(self, cards: list[Card] | None = None):
         self.cards: list[Card] = cards or []
+        self._zip_bytes: bytes | None = None
 
     def shuffle(self) -> None:
         """Mischt die Karten zufällig."""
@@ -23,6 +26,21 @@ class Deck:
     def add_pair(self, card_a: Card, card_b: Card) -> None:
         """Fügt ein Kartenpaar zum Deck hinzu."""
         self.cards.extend([card_a, card_b])
+
+    def to_zip(self) -> bytes:
+        """Packt alle Karten in voller Auflösung als ZIP, nur einmal pro Deck."""
+        if self._zip_bytes is None:
+            buf = io.BytesIO()
+            # PNG ist bereits komprimiert, erneutes Komprimieren kostet nur Zeit
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
+                for card in sorted(self.cards, key=lambda c: (c.pair_id, c.label)):
+                    if card.image is not None:
+                        img_buf = io.BytesIO()
+                        card.image.save(img_buf, format="PNG")
+                        safe_label = card.label.replace(" ", "_").replace("/", "-")
+                        zf.writestr(f"Paar{card.pair_id:02d}_{safe_label}.png", img_buf.getvalue())
+            self._zip_bytes = buf.getvalue()
+        return self._zip_bytes
 
     @classmethod
     def build_classic(cls, objects: list[str], images: list) -> "Deck":

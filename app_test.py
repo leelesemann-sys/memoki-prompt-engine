@@ -5,13 +5,10 @@ aufgedeckt und nach pair_id sortiert angezeigt (Paare nebeneinander).
 Starten mit: streamlit run app_test.py
 """
 
-import io
-import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import streamlit as st
-import streamlit.components.v1 as components
-from PIL import Image
 
+from config.settings import IMAGE_WORKERS
 from i18n import t, get_lang, render_lang_selector
 from agents.memoki import MemokiAgent
 from tools.content import generate_objects, generate_countable_objects, load_teekesselchen, load_math_shape, load_pairs, load_pairs_themes
@@ -243,7 +240,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ── Sidebar-Fixes per JS ─────────────────────────────────────────────────────
-components.html("""
+st.iframe("""
 <script>
 (function fix() {
     const doc = window.parent.document;
@@ -275,17 +272,7 @@ components.html("""
     }
 })();
 </script>
-""", height=0)
-
-
-# ============================
-# HELPER: PIL Image → base64
-# ============================
-def img_to_base64(img: Image.Image) -> str:
-    """Konvertiert PIL Image zu base64-String für HTML."""
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return base64.b64encode(buf.getvalue()).decode()
+""", height=1)
 
 
 # ============================
@@ -356,7 +343,7 @@ with left_col:
         st.button(
             mode_name,
             key=f"mode_{mk}",
-            use_container_width=True,
+            width="stretch",
             on_click=_select_mode,
             args=(mk,),
         )
@@ -448,10 +435,9 @@ with right_col:
             col = cols[idx % cols_per_row]
             with col:
                 if card.image is not None:
-                    b64 = img_to_base64(card.image)
                     st.markdown(
                         f'<div class="memory-card" style="border: 2px solid #ddd;">'
-                        f'<img src="data:image/png;base64,{b64}" />'
+                        f'<img src="{card.thumbnail_uri}" />'
                         f'</div>',
                         unsafe_allow_html=True,
                     )
@@ -523,7 +509,7 @@ with right_col:
             done = 0
             total = len(jobs)
             progress = st.progress(0, text=t("gen.progress", label=total_label))
-            with ThreadPoolExecutor(max_workers=5) as pool:
+            with ThreadPoolExecutor(max_workers=IMAGE_WORKERS) as pool:
                 futures = {pool.submit(_gen_one_img, j): j[0] for j in jobs}
                 for future in as_completed(futures):
                     idx, label, img, warn = future.result()
