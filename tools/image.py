@@ -1,7 +1,7 @@
 """Bild-Tools – Prompt-Builder und Image-Generierung.
 
 Baut Memory-Karten-Prompts und generiert Bilder
-über Gemini 3 Pro (Standard) oder Gemini 2.5 Flash (Fallback).
+über Gemini 3 Pro (Standard) oder Gemini 3.1 Flash Lite Image (Fallback).
 """
 
 import io
@@ -66,7 +66,7 @@ def generate_card_image(prompt: str, use_fast: bool = False) -> Image.Image:
 
     Args:
         prompt: Der Bild-Prompt.
-        use_fast: True = Gemini 2.5 Flash (schnell/günstig), False = Gemini 3 Pro (Qualität).
+        use_fast: True = Gemini 3.1 Flash Lite Image (schnell/günstig), False = Gemini 3 Pro (Qualität).
 
     Returns:
         PIL Image Objekt.

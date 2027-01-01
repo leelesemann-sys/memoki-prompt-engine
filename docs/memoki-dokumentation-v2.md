@@ -33,7 +33,7 @@ llm-semantic-memory/
 ├── app.py                          # Streamlit-Frontend (2-Spalten-Layout, Chat, Spielfeld)
 │
 ├── agents/
-│   └── memoki.py                   # MEMOKI Chat-Agent (Gemini 2.5 Flash)
+│   └── memoki.py                   # MEMOKI Chat-Agent (Gemini 3.5 Flash-Lite)
 │
 ├── config/
 │   └── settings.py                 # Zentrale Konfig (.env, Model-Strings)
@@ -77,9 +77,9 @@ llm-semantic-memory/
 | Komponente | Technologie | Details |
 |------------|-------------|---------|
 | Frontend | Streamlit | Custom CSS (Nunito Font, Gradient-BG, Mode-Cards) |
-| Chat-Agent | Google Gemini 2.5 Flash | System-Prompt, Multi-Turn-Chat |
-| Bildgenerierung (Standard) | Google Gemini 3 Pro | `gemini-3-pro-image-preview` |
-| Bildgenerierung (Fallback) | Google Gemini 2.5 Flash | `gemini-2.5-flash-image` |
+| Chat-Agent | Google Gemini 3.5 Flash-Lite | System-Prompt, Multi-Turn-Chat |
+| Bildgenerierung (Standard) | Google Gemini 3 Pro | `gemini-3-pro-image` |
+| Bildgenerierung (Fallback) | Google Gemini 3.1 Flash Lite Image | `gemini-3.1-flash-lite-image` |
 | Sprache | Python 3.12 | Windows, VS Code |
 | Config | python-dotenv | `.env` fuer API-Keys |
 
@@ -225,7 +225,7 @@ Spezial-Shapes haben `special_handling`.
 
 ### Bildgenerierung
 - Parallel mit `ThreadPoolExecutor` (5 Worker)
-- Fallback: Gemini 3 Pro → Gemini 2.5 Flash
+- Fallback: Gemini 3 Pro → Gemini 3.1 Flash Lite Image
 - Fortschrittsanzeige mit `st.progress()`
 
 ---
@@ -233,7 +233,7 @@ Spezial-Shapes haben `special_handling`.
 ## 9. MEMOKI Chat-Agent
 
 ### Modell
-Google Gemini 2.5 Flash (`gemini-2.5-flash`) – schnell und guenstig fuer Chat.
+Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) – schnell und guenstig fuer Chat.
 
 ### System-Prompt
 - Spricht Deutsch mit dem User
@@ -275,9 +275,9 @@ Google Gemini 2.5 Flash (`gemini-2.5-flash`) – schnell und guenstig fuer Chat.
 
 ### Model-Strings (`config/settings.py`)
 ```python
-GOOGLE_CHAT_MODEL = "gemini-2.5-flash"           # Agent-Chat
-GOOGLE_IMAGE_MODEL = "gemini-3-pro-image-preview" # Bildgenerierung (Standard)
-GOOGLE_IMAGE_MODEL_FAST = "gemini-2.5-flash-image" # Bildgenerierung (Fallback)
+GOOGLE_CHAT_MODEL = "gemini-3.5-flash-lite"           # Agent-Chat
+GOOGLE_IMAGE_MODEL = "gemini-3-pro-image" # Bildgenerierung (Standard)
+GOOGLE_IMAGE_MODEL_FAST = "gemini-3.1-flash-lite-image" # Bildgenerierung (Fallback)
 ```
 
 ### Umgebungsvariablen (`.env`)

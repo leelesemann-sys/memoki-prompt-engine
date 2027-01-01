@@ -1,6 +1,6 @@
 """Content-Generierung – erzeugt Objekt-Listen per LLM + lädt Teekesselchen.
 
-Nutzt Gemini 2.5 Flash, um thematisch passende Objekte
+Nutzt Gemini 3.5 Flash-Lite, um thematisch passende Objekte
 für Memory-Karten zu generieren (Classic, Mathe Konkret).
 Lädt Teekesselchen aus der JSON-Wissensbasis.
 """

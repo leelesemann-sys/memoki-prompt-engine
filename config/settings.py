@@ -20,9 +20,9 @@ def _get_secret(key: str, default: str = "") -> str:
 
 # Google AI Studio (Gemini)
 GOOGLE_API_KEY = _get_secret("GOOGLE_API_KEY")
-GOOGLE_CHAT_MODEL = "gemini-2.5-flash"  # Text-Chat für MEMOKI Agent
-GOOGLE_IMAGE_MODEL = "gemini-3-pro-image-preview"
-GOOGLE_IMAGE_MODEL_FAST = "gemini-2.5-flash-image"  # Fallback für Mathe-Karten
+GOOGLE_CHAT_MODEL = "gemini-3.5-flash-lite"  # Text-Chat für MEMOKI Agent
+GOOGLE_IMAGE_MODEL = "gemini-3-pro-image"
+GOOGLE_IMAGE_MODEL_FAST = "gemini-3.1-flash-lite-image"  # Fallback, falls das Hauptmodell fehlschlägt
 
 # Spielfeld-Defaults
 DEFAULT_PAIR_COUNT = 6  # Anzahl Kartenpaare

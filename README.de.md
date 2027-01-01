@@ -26,7 +26,7 @@ Das ist kein "generiere ein Bild von einer Katze". Es ist systematisches Prompt 
 
 ### Konversationsagent mit strukturierter Ausgabe
 
-Der MEMOKI-Agent (`agents/memoki.py`) orchestriert ein geführtes Gespräch mit Gemini 2.5 Flash:
+Der MEMOKI-Agent (`agents/memoki.py`) orchestriert ein geführtes Gespräch mit Gemini 3.5 Flash-Lite:
 
 - Passt seine Fragen basierend auf dem gewählten Spielmodus an (5 verschiedene Parameter-Sets)
 - Sammelt Thema, Kunststil und Zielgruppe durch natürliche Konversation
@@ -45,22 +45,22 @@ User --> Streamlit UI --> MemokiAgent (Gemini Chat)
                     Modus-spezifische Prompt Builder
                               |
               Parallele Bildgenerierung (ThreadPoolExecutor, 5 Worker)
-                  Primär: Gemini 3 Pro | Fallback: Gemini 2.5 Flash
+                  Primär: Gemini 3 Pro | Fallback: Gemini 3.1 Flash Lite Image
                               |
                      Deck-Zusammenstellung --> Spielen oder Herunterladen
 ```
 
 - **Saubere Trennung**: agents / prompts / tools / game logic / generators / knowledge bases / i18n
 - **Abstraktes Generator-Interface** -- Bild-Backends austauschen ohne Spiellogik anzufassen
-- **Automatischer Fallback** -- wenn das primäre Modell (Gemini 3 Pro) fehlschlägt, Rückfall auf Gemini 2.5 Flash
+- **Automatischer Fallback** -- wenn das primäre Modell (Gemini 3 Pro) fehlschlägt, Rückfall auf Gemini 3.1 Flash Lite Image
 - **Parallele Generierung** -- 20-40 Bilder gleichzeitig generiert via ThreadPoolExecutor
 - **Vollständiges i18n** -- zweisprachige UI mit sprachspezifischen Homonym-Wissensdatenbanken
 
 ## Tech Stack
 
 - **Frontend**: Streamlit 1.39+
-- **Chat-Modell**: Google Gemini 2.5 Flash (Agenten-Orchestrierung)
-- **Bildmodell**: Google Gemini 3 Pro (primär) / Gemini 2.5 Flash (Fallback)
+- **Chat-Modell**: Google Gemini 3.5 Flash-Lite (Agenten-Orchestrierung)
+- **Bildmodell**: Google Gemini 3 Pro (primär) / Gemini 3.1 Flash Lite Image (Fallback)
 - **Sprache**: Python 3.11+
 - **i18n**: Deutsch & Englisch (erweiterbar)
 - **Wichtige Bibliotheken**: google-genai, Pillow, python-dotenv
@@ -97,7 +97,7 @@ memoki-prompt-engine/
   app_test.py             Test/QA-Modus -- alle Karten aufgedeckt zur visuellen Prüfung
 
   agents/
-    memoki.py             Konversationsagent (Gemini 2.5 Flash, JSON-Aktionsausgabe)
+    memoki.py             Konversationsagent (Gemini 3.5 Flash-Lite, JSON-Aktionsausgabe)
 
   prompts/                <-- Das Kern-Prompt-Engineering
     math_memory.py        320+ Zeilen: Zahlenkarten, Formen, Würfel, Strichlisten, Domino
