@@ -6,6 +6,95 @@
 
 STRINGS: dict[str, str] = {
 
+    # ── Interface (frontend/memoki.js) ──
+    "ui.title": "What kind of memory game would you like?",
+    "ui.steps": "Steps",
+    "ui.step.create": "Create",
+    "ui.step.cards": "Cards",
+    "ui.step.play": "Play",
+    "ui.help": "How it works",
+    "ui.help_short": "Help",
+    "ui.switch_lang": "Language: English. Switch to German",
+    "ui.mode": "Game type",
+    "ui.style": "Style",
+    "ui.audience": "Who is it for?",
+    "ui.pairs": "Pairs",
+    "ui.mode.classic": "Classic",
+    "ui.mode.classic.desc": "The same picture twice",
+    "ui.mode.paare": "Pairs",
+    "ui.mode.paare.desc": "Things that belong together",
+    "ui.mode.teekesselchen": "Homonyms",
+    "ui.mode.teekesselchen.desc": "One word, two pictures",
+    "ui.mode.mathe_abstrakt": "Number & symbol",
+    "ui.mode.mathe_abstrakt.desc": "Maths with shapes",
+    "ui.mode.mathe_konkret": "Number & quantity",
+    "ui.mode.mathe_konkret.desc": "Maths with objects",
+    "ui.theme": "Theme",
+    "ui.words": "Words",
+    "ui.symbol": "Symbol",
+    "ui.no_theme": "Memoki picks the words from its homonym collection.",
+    "ui.theme.beach": "Beach",
+    "ui.theme.animals": "Animals",
+    "ui.theme.food": "Food",
+    "ui.theme.music": "Music",
+    "ui.theme.tech": "Technology",
+    "ui.theme.sports": "Sports",
+    "ui.theme.toys": "Toys",
+    "ui.shape.circles": "Circles",
+    "ui.shape.stars": "Stars",
+    "ui.shape.hearts": "Hearts",
+    "ui.shape.dice": "Dice",
+    "ui.shape.fingers": "Fingers",
+    "ui.shape.surprise": "Surprise",
+    "ui.style.cartoon": "Cartoon",
+    "ui.style.photorealistic": "Photo",
+    "ui.style.watercolor": "Watercolour",
+    "ui.audience.children": "Children",
+    "ui.audience.teenagers": "Teenagers",
+    "ui.audience.adults": "Adults",
+    "ui.wish": "Your own idea",
+    "ui.optional": "(optional)",
+    "ui.wish_hint": "For example: dinosaurs in pop art style",
+    "ui.wish_hint_style": "For example: in pop art style",
+    "ui.your_set": "Your set",
+    "ui.summary": "{pairs} pairs, {style} style, for {audience}",
+    "ui.your_wish": "Your idea: {wish}",
+    "ui.generate": "Create cards",
+    "ui.images_hint": "{images} new pictures will be created. Then you can play or download the cards.",
+    "ui.working_title": "Your cards are being made",
+    "ui.choosing": "Memoki is choosing motifs …",
+    "ui.images_done": "{done} of {total} pictures done",
+    "ui.in_progress": "In progress …",
+    "ui.progress": "Pictures done",
+    "ui.cancel": "Cancel",
+    "ui.ready_title": "Your set is ready",
+    "ui.n_pairs": "{pairs} pairs",
+    "ui.ready_hint": "Don’t like a picture? Create just that one again.",
+    "ui.missing": "Missing pictures: {n}. You can create them again one by one.",
+    "ui.no_image": "No picture",
+    "ui.renew": "Create a new picture",
+    "ui.renew_label": "Create a new picture: {label}",
+    "ui.download": "Download (ZIP)",
+    "ui.shuffle_play": "Shuffle and play",
+    "ui.found": "{found} of {pairs} pairs found",
+    "ui.won": "You did it! All pairs found",
+    "ui.move": "1 move",
+    "ui.moves": "{n} moves",
+    "ui.reshuffle": "Reshuffle",
+    "ui.again": "Play again",
+    "ui.new_set": "New set",
+    "ui.card": "Card {n}: {what}",
+    "ui.hidden": "face down",
+    "ui.matched": "matched",
+    "ui.failed_title": "That didn’t work",
+    "ui.back": "Back to the options",
+    "ui.error.credit": "The Google credit is used up. It will work again once it has been topped up.",
+    "ui.error.limit": "The monthly Google spending limit has been reached. It will work again with a higher limit or next month.",
+    "ui.error.billing": "Billing is not active for the Google key. Pictures need it.",
+    "ui.error.busy": "Google is not accepting more requests right now. Wait a minute and try again.",
+    "ui.error.model": "The Google model no longer exists. Its name has to be replaced in the settings.",
+    "ui.error.general": "Google returned no result. Please try again.",
+
     # -- Page title / Banner -----------------------------------------------
     "page.title": "MEMOKI \u2013 AI Memory Game Maker",
     "page.title_test": "MEMOKI \u2013 TEST MODE",
@@ -239,6 +328,7 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     "agent.context_header": "## CURRENT CONTEXT\n- Selected mode: {mode}\n- Pair count: {pair_count}\n",
 
     # -- How-It-Works page -------------------------------------------------
+    "hiw.back": "← Back to MEMOKI",
     "hiw.page_title": "MEMOKI \u2013 How it Works",
     "hiw.sidebar_title": "### \U0001f9e0 MEMOKI Docs",
     "hiw.nav.architecture": "\U0001f3d7\ufe0f Architecture Overview",
@@ -297,18 +387,15 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     "hiw.style.freetext_title": "\U0001f196 Free-Text Styles",
     "hiw.style.freetext_desc": (
         "Besides the predefined styles, users can enter any style they like. "
-        "The MEMOKI agent formulates these as English style descriptions:"
+        "Gemini phrases these as English style descriptions:"
     ),
     "hiw.style.user_says": 'User says: <b>"{input}"</b>',
     "hiw.style.prompt_becomes": "Prompt becomes: <code>{output}</code>",
     "hiw.style.learnings_title": "\U0001f4a1 Learnings",
 
     # Architecture page content
-    "hiw.arch.pipeline.chat_agent": "\U0001f5e3\ufe0f Chat Agent",
-    "hiw.arch.pipeline.chat_agent_desc": (
-        "The MEMOKI agent (Gemini 3.5 Flash-Lite) guides the user through "
-        "the configuration: mode, theme, style, audience."
-    ),
+    "hiw.arch.pipeline.chat_agent": "🎛️ Options",
+    "hiw.arch.pipeline.chat_agent_desc": "Game type, theme, style, audience and number of pairs are picked by click. Gemini 3.5 Flash-Lite turns a free-text idea into theme and style.",
     "hiw.arch.pipeline.content": "\U0001f4cb Content Generation",
     "hiw.arch.pipeline.content_desc": (
         "Depending on the mode, objects are generated via LLM or "
@@ -325,23 +412,12 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
         "generates card images in parallel via ThreadPoolExecutor."
     ),
     "hiw.arch.pipeline.deck_assembly": "\U0001f0cf Deck Assembly",
-    "hiw.arch.pipeline.deck_assembly_desc": (
-        "Images become Card objects, the deck is shuffled, "
-        "and the interactive game board is rendered."
-    ),
+    "hiw.arch.pipeline.deck_assembly_desc": "Each picture appears as soon as it is done and can be renewed on its own. The game runs right in the browser.",
 
     "hiw.arch.box.frontend": "\U0001f3ad Frontend",
-    "hiw.arch.box.frontend_desc": (
-        "<code>app.py</code> &mdash; Streamlit UI with custom CSS, chat interface, "
-        "mode selector, card grid and game logic. Nunito font, gradient background, "
-        "interactive mode cards."
-    ),
-    "hiw.arch.box.agent": "\U0001f916 Agent",
-    "hiw.arch.box.agent_desc": (
-        "<code>agents/memoki.py</code> &mdash; Chat orchestration with Gemini. "
-        "System prompt with mode-specific rules, JSON action block detection, "
-        "conversation history."
-    ),
+    "hiw.arch.box.frontend_desc": "<code>app.py</code> and <code>frontend/</code> &mdash; Custom Streamlit component for options, cards and game. The game runs entirely in the browser.",
+    "hiw.arch.box.agent": "⚙️ Generation",
+    "hiw.arch.box.agent_desc": "<code>game/generation.py</code> &mdash; Picks the motifs and creates the pictures in parallel in the background.",
     "hiw.arch.box.generators": "\U0001f5bc\ufe0f Generators",
     "hiw.arch.box.generators_desc": (
         "<code>tools/image.py</code> &mdash; Image generation via Gemini with "
@@ -369,7 +445,7 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     "hiw.arch.models_table": """\
 | Model | Task | Why this model? |
 |-------|------|-----------------|
-| Gemini 3.5 Flash-Lite | Chat agent, object generation | Fast, affordable, good language understanding |
+| Gemini 3.5 Flash-Lite | Free-text ideas, object generation, translation | Fast, affordable, good language understanding |
 | Nano Banana 3 | Image generation (standard) | Accurate counting, low cost, clean subjects |
 | Gemini 3.1 Flash Lite Image | Image generation (fast) | Faster and cheaper for simpler subjects |
 """,
@@ -395,7 +471,7 @@ MODE_DATA = {
             "Players flip cards and look for matching pairs."
         ),
         "how": [
-            ("1. Choose theme", "The MEMOKI agent asks for theme, style and audience."),
+            ("1. Choose theme", "Click theme, style and audience or enter your own idea."),
             ("2. Generate objects", "Gemini 3.5 Flash-Lite generates a list of matching objects via LLM call."),
             ("3. Build prompts", "<code>build_image_prompt()</code> creates an optimized image prompt for each object."),
             ("4. Generate images", "Nano Banana 3 generates the card images in parallel (ThreadPoolExecutor)."),
@@ -435,7 +511,7 @@ MODE_DATA = {
             "&mdash; a more challenging variant than identical pairs."
         ),
         "how": [
-            ("1. Choose theme", "The agent asks for theme, style and audience."),
+            ("1. Choose theme", "Click theme, style and audience."),
             ("2. Load pairs", "Related object pairs are loaded from the <code>pairs_v2.json</code> knowledge base."),
             ("3. Build prompts", "A separate image prompt is created for each object (Object A and Object B separately)."),
             ("4. Generate images", "Both images of a pair are generated in parallel."),
@@ -518,7 +594,7 @@ MODE_DATA = {
             "Fingers or Surprise). Numbers 1&ndash;10 or 1&ndash;20 are generated automatically."
         ),
         "how": [
-            ("1. Choose shape", "The agent offers 6 shape options: Circles, Stars, Hearts, Dice pips, Fingers, Surprise."),
+            ("1. Choose shape", "There are 6 shape options: Circles, Stars, Hearts, Dice pips, Fingers, Surprise."),
             ("2. Load shape", "<code>load_math_shape()</code> loads the shape definition from <code>math_shapes.json</code>."),
             ("3. Number prompts", "<code>build_number_prompt()</code> creates prompts for number cards (large, clear digit)."),
             ("4. Shape prompts", "<code>build_shapes_prompt()</code> creates prompts for shape cards (N objects, clearly countable)."),
@@ -571,7 +647,7 @@ MODE_DATA = {
             "paired with a *different* object."
         ),
         "how": [
-            ("1. Choose theme", "The agent asks for a theme and explains that it should have countable objects."),
+            ("1. Choose theme", "Click a theme with countable objects or enter your own idea."),
             ("2. Generate objects", "<code>generate_countable_objects()</code> uses Gemini Flash to find N countable objects for the theme."),
             ("3. Number prompts", "<code>build_number_prompt()</code> creates number cards with optional theme-influenced colors."),
             ("4. Object prompts", "<code>build_real_objects_prompt()</code> creates cards with exactly N identical objects."),

@@ -4,7 +4,7 @@
 
 **[▶ Live-Demo](https://memoki-prompt-engine.streamlit.app/)**
 
-MEMOKI generiert vollständige, spielbare Memory-Kartenspiele mit generativer KI. Nutzer chatten mit einem KI-Agenten, um ihr Spiel zu beschreiben, und das System produziert ein komplettes Kartendeck mit illustrierten Karten -- mit zuverlässig korrektem Bildinhalt, exakten Objektanzahlen und konsistentem visuellen Stil über alle Karten hinweg.
+MEMOKI generiert vollständige, spielbare Memory-Kartenspiele mit generativer KI. Nutzer klicken ihr Spiel zusammen oder geben einen freien Wunsch ein, und das System produziert ein komplettes Kartendeck mit illustrierten Karten -- mit zuverlässig korrektem Bildinhalt, exakten Objektanzahlen und konsistentem visuellen Stil über alle Karten hinweg.
 
 **Zweisprachig** (Deutsch/Englisch) mit sprachspezifischen Wissensdatenbanken und einem vollständigen i18n-System.
 
@@ -24,42 +24,41 @@ Das Prompt-System ist das Herzstück von MEMOKI. Allein der Mathe-Modus (`prompt
 
 Das ist kein "generiere ein Bild von einer Katze". Es ist systematisches Prompt Engineering, das unzuverlässige KI-Ausgaben zuverlässig und konsistent macht.
 
-### Konversationsagent mit strukturierter Ausgabe
+### Freie Wünsche mit strukturierter Ausgabe
 
-Der MEMOKI-Agent (`agents/memoki.py`) orchestriert ein geführtes Gespräch mit Gemini 3.5 Flash-Lite:
+Das meiste ist ein Klick. Für alles andere gibt es ein Freitextfeld, das Gemini 3.5 Flash-Lite auswertet (`tools/content.py`):
 
-- Passt seine Fragen basierend auf dem gewählten Spielmodus an (5 verschiedene Parameter-Sets)
-- Sammelt Thema, Kunststil und Zielgruppe durch natürliche Konversation
-- Gibt einen strukturierten JSON-Aktionsblock aus, der die Generierungs-Pipeline auslöst
-- Kein manuelles Formularausfüllen -- der Nutzer chattet einfach
+- Aus "Dinosaurier im Pop-Art-Stil" wird `{"theme": "Dinosaurier", "style": "pop art style, bold flat colors"}`
+- Bei Spielarten mit kuratierten Inhalten zählt nur der Stil
+- Die Eingabe gilt als Beschreibung, nie als Anweisung
 
 ### Modulare, produktionsreife Architektur
 
 ```
-User --> Streamlit UI --> MemokiAgent (Gemini Chat)
+User --> Eigene Streamlit-Komponente (Auswahl, freier Wunsch)
                               |
-                         JSON Action
+                   CardSet (Hintergrund-Thread)
                               |
               Content Layer (LLM-Generierung oder kuratierte Wissensdatenbanken)
                               |
                     Modus-spezifische Prompt Builder
                               |
-              Parallele Bildgenerierung (ThreadPoolExecutor, 5 Worker)
+              Parallele Bildgenerierung (ThreadPoolExecutor, 10 Worker)
                   Primär: Nano Banana 3 | Fallback: Gemini 3.1 Flash Lite Image
                               |
                      Deck-Zusammenstellung --> Spielen oder Herunterladen
 ```
 
-- **Saubere Trennung**: agents / prompts / tools / game logic / generators / knowledge bases / i18n
+- **Saubere Trennung**: frontend / agents / prompts / tools / game logic / generators / knowledge bases / i18n
 - **Abstraktes Generator-Interface** -- Bild-Backends austauschen ohne Spiellogik anzufassen
 - **Automatischer Fallback** -- wenn das primäre Modell (Nano Banana 3) fehlschlägt, Rückfall auf Gemini 3.1 Flash Lite Image
-- **Parallele Generierung** -- 20-40 Bilder gleichzeitig generiert via ThreadPoolExecutor
+- **Parallele Generierung** -- bis zu 20 Bilder pro Set, jedes erscheint sobald es fertig ist, via ThreadPoolExecutor
 - **Vollständiges i18n** -- zweisprachige UI mit sprachspezifischen Homonym-Wissensdatenbanken
 
 ## Tech Stack
 
 - **Frontend**: Streamlit 1.39+
-- **Chat-Modell**: Google Gemini 3.5 Flash-Lite (Agenten-Orchestrierung)
+- **Chat-Modell**: Google Gemini 3.5 Flash-Lite (Motive, freie Wünsche, Übersetzung der Kartennamen)
 - **Bildmodell**: Google Nano Banana 3 (primär) / Gemini 3.1 Flash Lite Image (Fallback)
 - **Sprache**: Python 3.11+
 - **i18n**: Deutsch & Englisch (erweiterbar)
@@ -93,11 +92,16 @@ streamlit run app.py
 
 ```
 memoki-prompt-engine/
-  app.py                  Streamlit Frontend (950 Zeilen) -- UI, Spielschleife, State
+  app.py                  Verbindet Oberfläche und Erzeugung
   app_test.py             Test/QA-Modus -- alle Karten aufgedeckt zur visuellen Prüfung
 
+  frontend/
+    memoki.js             Oberfläche und Spiel als Streamlit-Komponente (st.components.v2)
+    memoki.css            Gestaltung
+    pictures/             Beispielkarten für die Auswahl
+
   agents/
-    memoki.py             Konversationsagent (Gemini 3.5 Flash-Lite, JSON-Aktionsausgabe)
+    memoki.py             Konversationsagent, nur noch von app_test.py genutzt
 
   prompts/                <-- Das Kern-Prompt-Engineering
     math_memory.py        320+ Zeilen: Zahlenkarten, Formen, Würfel, Strichlisten, Domino
@@ -110,6 +114,7 @@ memoki-prompt-engine/
     image.py              Stil/Zielgruppen-Mapping, Prompt-Zusammenstellung, Bildgenerierung
 
   game/
+    generation.py         Erzeugt ein Kartenset im Hintergrund, erneuert einzelne Bilder
     card.py               Karten-Datenmodell (pair_id, label, image)
     deck.py               5 Deck-Builder (einer pro Modus), Mischlogik
     session.py            Spielstatus-Tracking
@@ -138,9 +143,9 @@ memoki-prompt-engine/
 
 ## So funktioniert es
 
-1. **Sprache wählen** (Deutsch / English) in der Seitenleiste
-2. **Modus auswählen** in der Seitenleiste
-3. **Mit MEMOKI chatten** -- der Agent fragt nach Thema, Stil und Zielgruppe
+1. **Sprache wählen** (DE / EN) oben rechts
+2. **Auswählen:** Spielart, Thema, Stil, Zielgruppe und 6, 8 oder 10 Paare
+3. **Optional:** eigenen Wunsch eingeben, z.B. "Dinosaurier im Pop-Art-Stil"
 4. **Generierungs-Pipeline** erstellt modusspezifische Prompts und generiert Bilder parallel
 5. **Vorschau** aller Karten sortiert nach Paar, oder ein vollständiges Memory-Spiel im Browser **spielen**
 6. **Herunterladen** des kompletten Decks als ZIP-Datei
