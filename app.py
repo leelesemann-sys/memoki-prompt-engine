@@ -12,6 +12,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from frontend.technik import topics
 from game.generation import CardSet, SetRequest
 from i18n import LANGUAGES, get_lang, set_lang, t
 from tools.content import load_pairs_themes
@@ -58,7 +59,8 @@ def _component():
         "memoki",
         html='<div class="root"></div>',
         css=(FRONTEND / "memoki.css").read_text(encoding="utf-8"),
-        js=js.replace("'__PICTURES__'", json.dumps(pictures)),
+        js=js.replace("'__PICTURES__'", json.dumps(pictures))
+        .replace("'__TECHNIK__'", json.dumps({lang: topics(lang) for lang in LANGUAGES})),
     )
 
 
@@ -144,12 +146,7 @@ def _on_event():
         card_set.renew(event["index"])
     elif kind == "lang" and event.get("lang") in LANGUAGES:
         set_lang(event["lang"])
-    elif kind == "help":
-        st.session_state.open_help = True
 
-
-if st.session_state.pop("open_help", False):
-    st.switch_page("pages/1_How_It_Works.py")
 
 card_set: CardSet | None = st.session_state.get("card_set")
 # Vor dem Zeichnen merken: Was danach fertig wird, holt die nächste Abfrage
@@ -168,6 +165,7 @@ _component()(
         "styles": _options("style", STYLES),
         "audiences": _options("audience", AUDIENCES),
         "pairs": PAIR_COUNTS,
+        "start": st.session_state.get("start_view"),  # "help" beim Direktlink auf die Hilfe
         "set": card_set.snapshot() if card_set else None,
     },
     on_event_change=_on_event,
