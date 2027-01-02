@@ -9,6 +9,7 @@ st.set_page_config(
     page_title=t("hiw.page_title"),
     page_icon="🧠",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 # ── CSS ──────────────────────────────────────────────────────────────────────
@@ -259,6 +260,10 @@ with st.sidebar:
     render_lang_selector()
     st.markdown("---")
     selected = st.radio("Navigation", NAV_ITEMS, label_visibility="collapsed")
+
+
+if st.button(t("hiw.back")):
+    st.switch_page("app.py")
 
 
 # ── Mode Data (sprachabhängig) ──────────────────────────────────────────────

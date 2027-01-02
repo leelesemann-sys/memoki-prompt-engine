@@ -7,7 +7,7 @@
 
 ## 1. Projektuebersicht
 
-**MEMOKI** ist ein KI-Memory-Spiele-Macher: Eine Streamlit-Web-App, in der User per Chat mit einem KI-Agenten personalisierte Memory-Spiele erstellen. Die Bilder werden in Echtzeit von Google Gemini generiert.
+**MEMOKI** ist ein KI-Memory-Spiele-Macher: Eine Streamlit-Web-App, in der User per Klick und freiem Wunsch personalisierte Memory-Spiele erstellen. Die Bilder werden in Echtzeit von Google Gemini generiert.
 
 **Lernziele:** LLM-Tuning, Prompt Engineering, Agentenorchestrierung, Web-Entwicklung mit Python.
 
@@ -30,10 +30,11 @@
 ```
 llm-semantic-memory/
 │
-├── app.py                          # Streamlit-Frontend (2-Spalten-Layout, Chat, Spielfeld)
+├── app.py                          # Einstieg, verbindet Oberflaeche und Erzeugung
+├── frontend/                       # Oberflaeche und Spiel (JS, CSS, Beispielbilder)
 │
 ├── agents/
-│   └── memoki.py                   # MEMOKI Chat-Agent (Gemini 3.5 Flash-Lite)
+│   └── memoki.py                   # Chat-Agent, nur noch fuer app_test.py
 │
 ├── config/
 │   └── settings.py                 # Zentrale Konfig (.env, Model-Strings)
@@ -93,19 +94,19 @@ llm-semantic-memory/
 ## 5. Datenfluss
 
 ```
-User waehlt Modus → MEMOKI-Agent (Chat) → sammelt Infos (Thema, Stil, Zielgruppe)
-    → Agent gibt JSON-Action-Block aus
-    → app.py erkennt Action → startet Generierungs-Pipeline
+User waehlt Spielart, Thema, Stil, Zielgruppe, Paarzahl (optional: freier Wunsch)
+    → app.py prueft die Auswahl
+    → CardSet (game/generation.py) startet die Pipeline im Hintergrund
 
 Generierungs-Pipeline:
     1. Content laden/generieren (JSON oder LLM)
     2. Prompts bauen (modusabhaengig)
-    3. Bilder parallel generieren (ThreadPoolExecutor, 5 Workers)
+    3. Bilder parallel generieren (ThreadPoolExecutor, 10 Workers)
     4. Deck bauen (Card + Deck Klassen)
     5. Spielfeld anzeigen (Memory-Grid mit Flip-Logik)
 ```
 
-### Agent-Kommunikation
+### Agent-Kommunikation (nur noch app_test.py)
 
 Der MEMOKI-Agent kommuniziert ueber einen JSON-Action-Block:
 
@@ -210,23 +211,23 @@ Spezial-Shapes haben `special_handling`.
 
 ## 8. Frontend
 
-### Layout
-- **2-Spalten-Layout:** Links Modus-Auswahl, Rechts Chat + Spielfeld
-- **Header-Banner:** MEMOKI-Branding mit Gradient-Titel
-- **Mode-Cards:** 5 farbige Karten mit CSS-Hover-Effekten
-- **Chat-Interface:** Streamlit chat_message mit Custom-Avatars
-- **Memory-Grid:** Responsive Grid mit Flip-Logik (Click → Reveal → Match-Check)
+### Oberflaeche (neu seit 02.01.2027)
+- Eigene Streamlit-Komponente in `frontend/` (`st.components.v2`), drei Schritte: Erstellen, Karten, Spielen
+- Auswahl per Klick statt Chat, dazu ein Feld fuer den eigenen Wunsch. Gemini macht daraus Thema und Stil
+- Einzelne Bilder lassen sich neu erzeugen, das alte bleibt bei einem Fehler erhalten
+- Die englischen Motivnamen werden fuer die Anzeige uebersetzt
+- Nach Aenderungen in `frontend/` den Server neu starten, die Komponente wird nur einmal geladen
 
 ### Spiellogik
-- Karten werden als Button (verdeckt) oder Bild (aufgedeckt) gerendert
-- Match-Pruefung ueber `pair_id` auf dem `Card`-Objekt
-- Nicht-Paare werden beim naechsten Click zurueckgedreht
-- Gewonnen-Screen mit Zuege-Zaehler
+- Laeuft komplett im Browser (`frontend/memoki.js`), Klicks gehen nicht an den Server
+- Match-Pruefung ueber die Paar-Nummer
+- Nicht-Paare drehen sich nach 2 Sekunden von selbst um, oder sofort beim naechsten Klick
+- Nach dem letzten Paar: Zuege-Zaehler, noch einmal spielen oder neues Set
 
 ### Bildgenerierung
-- Parallel mit `ThreadPoolExecutor` (5 Worker)
+- Parallel mit `ThreadPoolExecutor` (10 Worker, `IMAGE_WORKERS`)
 - Fallback: Nano Banana 3 → Gemini 3.1 Flash Lite Image
-- Fortschrittsanzeige mit `st.progress()`
+- Jedes Bild erscheint, sobald es fertig ist
 
 ### Modellvergleich (01.01.2027)
 
@@ -247,6 +248,8 @@ Je 12 Karten pro Modell, erzeugt mit den Prompts der App (Cartoon, Kinder, 1024x
 ---
 
 ## 9. MEMOKI Chat-Agent
+
+> Seit der neuen Oberflaeche (02.01.2027) nutzt nur noch `app_test.py` den Chat-Agenten.
 
 ### Modell
 Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) – schnell und guenstig fuer Chat.
@@ -301,6 +304,17 @@ GOOGLE_IMAGE_MODEL_FAST = "gemini-3.1-flash-lite-image" # Bildgenerierung (Fallb
 GOOGLE_API_KEY=...   # Google AI Studio API Key
 ```
 
+### Google-Guthaben und typische Fehler
+
+Der API-Key haengt an einem Google-Projekt mit **Prepaid-Guthaben**. Ist das Guthaben leer, fallen Bilder **und** Chat aus, denn beides laeuft ueber denselben Key. Guthaben und Ausgabenlimit deshalb ab und zu in Google AI Studio unter Abrechnung pruefen, vor allem vor groesseren Sets (20 Bilder kosten laut Listenpreis ca. 0,67 USD).
+
+| Fehler | Bedeutung | Loesung |
+|---|---|---|
+| 402 | Guthaben leer, Bilder und Chat fallen aus | Guthaben aufladen |
+| 429 mit "spending cap" | Monatliches Ausgabenlimit erreicht | Limit anheben oder auf den naechsten Monat warten |
+| 429 mit "free_tier" | Key laeuft ohne aktive Abrechnung, Bildkontingent ist 0 | Rechnungskonto oeffnen und mit dem Projekt verknuepfen |
+| 404 beim Modell | Google hat das Modell abgeschaltet | Modellnamen in `config/settings.py` ersetzen |
+
 ---
 
 ## 12. Abhaengigkeiten
@@ -327,7 +341,7 @@ pillow
 - [ ] Azure DALL-E 3 als alternativer Generator
 - [ ] Generator-Vergleich (Side-by-Side)
 - [ ] PDF-Export / Druckvorlage
-- [ ] Paarzahl variabel machen (aktuell fix 10)
+- [x] Paarzahl variabel machen (6, 8 oder 10)
 
 ### Langfristig
 - [ ] Azure AI Search fuer Knowledge-Retrieval

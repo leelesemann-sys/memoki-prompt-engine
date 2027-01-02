@@ -1,9 +1,8 @@
 graph TD
-    User([User]) --> UI[Streamlit Frontend<br>app.py]
-    UI --> Agent[MemokiAgent<br>agents/memoki.py]
-    Agent --> Gemini_Chat[Gemini 3.5 Flash-Lite<br>Chat Model]
-    Gemini_Chat --> Agent
-    Agent -->|JSON Action| Pipeline[Generation Pipeline]
+    User([User]) --> UI[Streamlit Component<br>app.py + frontend/]
+    UI --> Pipeline[CardSet, background<br>game/generation.py]
+    Content --> Gemini_Chat[Gemini 3.5 Flash-Lite<br>Chat Model]
+    Gemini_Chat --> Content
     Pipeline --> Content[Content Generator<br>tools/content.py]
     Pipeline --> Prompts[Prompt Builders<br>prompts/*.py]
     Content -->|Objects / Knowledge| Prompts

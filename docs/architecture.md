@@ -2,7 +2,7 @@
 
 ## Overview
 
-MEMOKI is a bilingual (German/English) AI Memory card game generator. The user selects a game mode, chats with an AI agent to specify parameters (theme, art style, audience), and the system generates a complete deck of illustrated Memory cards using Google Gemini models.
+MEMOKI is a bilingual (German/English) AI Memory card game generator. The user clicks together a game (mode, theme, art style, audience, number of pairs), optionally adds a free-text idea, and the system generates a complete deck of illustrated Memory cards using Google Gemini models.
 
 The app features a full internationalization (i18n) system with language-specific knowledge bases, allowing seamless switching between German and English UI and content.
 
@@ -15,11 +15,10 @@ The app features a full internationalization (i18n) system with language-specifi
 
 ```mermaid
 graph TD
-    User([User]) --> UI[Streamlit Frontend<br>app.py]
-    UI --> Agent[MemokiAgent<br>agents/memoki.py]
-    Agent --> Gemini_Chat[Gemini 3.5 Flash-Lite<br>Chat Model]
-    Gemini_Chat --> Agent
-    Agent -->|JSON Action| Pipeline[Generation Pipeline]
+    User([User]) --> UI[Streamlit Component<br>app.py + frontend/]
+    UI --> Pipeline[CardSet, background<br>game/generation.py]
+    Content --> Gemini_Chat[Gemini 3.5 Flash-Lite<br>Chat Model]
+    Gemini_Chat --> Content
     Pipeline --> Content[Content Generator<br>tools/content.py]
     Pipeline --> Prompts[Prompt Builders<br>prompts/*.py]
     Content -->|Objects / Knowledge| Prompts
@@ -41,21 +40,21 @@ graph TD
 ## Application Flow
 
 ```
-1. Mode Selection       User picks one of 5 game modes in the sidebar
+1. Mode Selection       User picks one of 5 game modes
         |
-2. Chat Phase           MemokiAgent greets user, asks for theme/style/audience
+2. Options              Theme, style, audience, 6/8/10 pairs, optional free-text idea
         |
-3. Parameter Collection Agent outputs a JSON action block when all info is gathered
+3. Interpretation       Gemini turns the free-text idea into theme and style
         |
 4. Content Loading      Load objects from LLM or knowledge bases
         |
 5. Prompt Building      Build optimized image prompts for each card
         |
-6. Image Generation     Parallel generation via ThreadPoolExecutor (max 5 workers)
+6. Image Generation     Parallel generation via ThreadPoolExecutor (IMAGE_WORKERS = 10)
         |
-7. Deck Assembly        Build card pairs, shuffle deck
+7. Live display         Each image appears as soon as it is done
         |
-8. Display              Preview mode (all cards visible) or Play mode (Memory game)
+8. Cards and game       Renew single images, play in the browser
         |
 9. Download             Export cards as ZIP file
 ```
@@ -64,46 +63,35 @@ graph TD
 
 ## Components
 
-### app.py -- Streamlit Frontend
+### app.py and frontend/ -- Interface
 
-**Size**: ~950 lines | **Role**: Main application entry point
+`app.py` is the entry point. It passes texts, options and the state of the card set to the interface and reacts to its events.
 
-The frontend uses a two-column layout:
-- **Left column**: Mode selection cards (5 modes), chat interface
-- **Right column**: Game board (preview or play mode)
-- **Sidebar**: Language selector (Deutsch/English via `st.pills`), mode navigation
+`frontend/memoki.js` and `memoki.css` are a Streamlit component (`st.components.v2`). Options and the whole game run in the browser.
 
-**Key responsibilities**:
-- Renders the mode selection UI with animated CSS cards
-- Manages chat interface with the MemokiAgent
-- Parses JSON action blocks from agent responses to trigger generation
-- Orchestrates the parallel image generation pipeline
-- Displays the game board in two modes:
-  - **Preview**: Cards sorted by pair, all face-up, side-by-side comparison
-  - **Play**: Interactive Memory game with flip mechanics, match validation, move counting
-- Provides ZIP download of generated card images
+| Event | Effect in Python |
+|-------|------------------|
+| `generate` | Validates the options and starts a `CardSet` |
+| `cancel` | Starts no further images (calls already running still cost money) |
+| `renew` | Creates one image again, the old one stays if that fails |
+| `lang` | Switches the language |
+| `help` | Opens the How It Works page |
 
-**State management** via `st.session_state`:
+The ZIP download is a hidden `st.download_button` that the interface clicks.
 
-| Key | Type | Purpose |
-|-----|------|---------|
-| `selected_mode` | str | Currently active game mode |
-| `agent` | MemokiAgent | Chat orchestrator instance |
-| `messages` | list | Chat history |
-| `deck` | Deck | Generated card deck |
-| `generating` | bool | Generation in progress flag |
-| `flipped` | set | Card indices currently face-up |
-| `matched` | set | Pair IDs that have been matched |
-| `first_pick` | int or None | Index of first card clicked |
-| `moves` | int | Total moves in current game |
-| `view_mode` | str | "preview" or "play" |
-| `lang` | str | Current UI language ("de" or "en") |
+**State management** via `st.session_state`: `card_set` (current `CardSet` or None) and `lang`.
+
+After changing files in `frontend/`, restart the server: the component is registered once.
+
+### game/generation.py -- CardSet
+
+Creates a card set in background threads. Nothing in there may call Streamlit, so the language is passed in. `snapshot()` returns the state for the interface, `revision` goes up with every visible change.
 
 ### app_test.py -- Test / Preview Mode
 
 **Size**: ~830 lines | **Role**: QA testing version
 
-A stripped-down copy of `app.py` with these differences:
+Based on the earlier chat interface, with these differences:
 - All cards are immediately face-up (no game logic)
 - Cards sorted by `pair_id` for visual pair inspection
 - Uses 8 pairs instead of 10 (faster generation)
@@ -115,6 +103,8 @@ Run with: `streamlit run app_test.py`
 ---
 
 ### agents/memoki.py -- Chat Agent
+
+> Since the new interface (January 2027) only `app_test.py` uses the chat agent.
 
 **Size**: 158 lines | **Role**: Conversational orchestration
 
@@ -157,7 +147,7 @@ Reads API keys from Streamlit Secrets (cloud) or `.env` (local) via the `_get_se
 | Setting | Value | Purpose |
 |---------|-------|---------|
 | `GOOGLE_API_KEY` | From env | API key for all Gemini models |
-| `GOOGLE_CHAT_MODEL` | `gemini-3.5-flash-lite` | Agent chat model |
+| `GOOGLE_CHAT_MODEL` | `gemini-3.5-flash-lite` | Motifs, free-text ideas, label translation |
 | `GOOGLE_IMAGE_MODEL` | `gemini-nano-banana-3` | Primary image generation |
 | `GOOGLE_IMAGE_MODEL_FAST` | `gemini-3.1-flash-lite-image` | Fallback image generation |
 | `DEFAULT_PAIR_COUNT` | 6 | Default number of card pairs |
@@ -197,8 +187,8 @@ All builders shuffle the deck before returning.
 Streamlit reruns the script on every click, so expensive work is done only once:
 - `Card.thumbnail_uri` caches a 400 px JPEG per card for display
 - `Deck.to_zip()` builds the full-resolution download on first click and caches it
-- `render_game()` in `app.py` is an `@st.fragment`, so card clicks rerun only the board
-- `_flip_back_timer()` is a separate fragment that turns two non-matching cards over after `FLIP_BACK_SECONDS` without blocking clicks
+- The game runs in `frontend/memoki.js`, so card clicks never reach the server
+- `_watch()` in `app.py` polls `CardSet.revision` and reruns the page only when an image was added
 
 #### game/session.py -- GameSession
 
@@ -408,7 +398,7 @@ The special `"surprise"` shape ID picks randomly from a curated pool.
 ## Image Generation Pipeline
 
 ```
-app.py (on JSON action received)
+game/generation.py (CardSet, background thread)
   |
   +--> Load content
   |      Classic:        generate_objects() via LLM
@@ -425,12 +415,12 @@ app.py (on JSON action received)
   |      |      Fallback: Gemini 3.1 Flash Lite Image (on failure)
   |      +--> ... (parallel for all cards)
   |
-  +--> Deck.build_*() assembles Card objects with images
+  +--> Card objects with images and thumbnails, revision counter goes up
   |
-  +--> UI displays progress bar, warnings for fallbacks
+  +--> app.py notices the new revision and passes the snapshot to the interface
 ```
 
-**Progress tracking**: `st.progress()` updates per image, with warnings for fallback usage.
+**Errors**: fallback usage is logged. Google errors (402, 429, 404) are mapped to plain messages by `error_key()`.
 
 ---
 

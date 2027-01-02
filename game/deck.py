@@ -2,6 +2,7 @@
 
 import io
 import random
+import re
 import zipfile
 
 from game.card import Card
@@ -32,13 +33,18 @@ class Deck:
         if self._zip_bytes is None:
             buf = io.BytesIO()
             # PNG ist bereits komprimiert, erneutes Komprimieren kostet nur Zeit
+            used: set[str] = set()
             with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
                 for card in sorted(self.cards, key=lambda c: (c.pair_id, c.label)):
                     if card.image is not None:
                         img_buf = io.BytesIO()
                         card.image.save(img_buf, format="PNG")
-                        safe_label = card.label.replace(" ", "_").replace("/", "-")
-                        zf.writestr(f"Paar{card.pair_id:02d}_{safe_label}.png", img_buf.getvalue())
+                        safe_label = re.sub(r'[\\/:*?"<>|]', "-", card.label).replace(" ", "_")
+                        name = f"Paar{card.pair_id:02d}_{safe_label}"
+                        if name in used:  # klassisches Memory: zwei gleiche Karten
+                            name += "_2"
+                        used.add(name)
+                        zf.writestr(f"{name}.png", img_buf.getvalue())
             self._zip_bytes = buf.getvalue()
         return self._zip_bytes
 
