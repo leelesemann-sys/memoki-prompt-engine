@@ -98,7 +98,8 @@ memoki-prompt-engine/
   frontend/
     memoki.js             Interface and game as a Streamlit component (st.components.v2)
     memoki.css            Design
-    pictures/             Example cards for the options
+    docs.py               Documentation in the help, built from i18n/
+    pictures/             Example cards for options and help
 
   agents/
     memoki.py             Conversational agent, now used by app_test.py only
@@ -131,14 +132,14 @@ memoki-prompt-engine/
 
   i18n/
     __init__.py           Language registry, t() helper function
-    de.py                 German strings + How-It-Works content
-    en.py                 English strings + How-It-Works content
+    de.py                 German texts, including the help
+    en.py                 English texts, including the help
 
   config/
     settings.py           API keys, model config, defaults
 
   pages/
-    1_How_It_Works.py     Interactive documentation (7 mode pages + architecture)
+    1_How_It_Works.py     Direct link to the help
 ```
 
 ## How It Works

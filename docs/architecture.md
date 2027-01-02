@@ -75,13 +75,14 @@ graph TD
 | `cancel` | Starts no further images (calls already running still cost money) |
 | `renew` | Creates one image again, the old one stays if that fails |
 | `lang` | Switches the language |
-| `help` | Opens the How It Works page |
 
 The ZIP download is a hidden `st.download_button` that the interface clicks.
 
 **State management** via `st.session_state`: `card_set` (current `CardSet` or None) and `lang`.
 
 After changing files in `frontend/`, restart the server: the component is registered once.
+
+**Help** is a view of the same component, so a running game and the options are kept. The guide texts are `ui.help.*` in `i18n/`. The documentation is built by `frontend/docs.py` from `hiw.*` and `MODE_DATA` and embedded when the server starts. `pages/1_How_It_Works.py` only keeps the direct link `/How_It_Works` working.
 
 ### game/generation.py -- CardSet
 
@@ -500,15 +501,15 @@ MEMOKI supports German and English with a clean i18n architecture:
 ```
 i18n/
   __init__.py          Language registry, t() helper function
-  de.py                German: STRINGS dict + MODE_DATA (How-It-Works content)
-  en.py                English: STRINGS dict + MODE_DATA (How-It-Works content)
+  de.py                German: STRINGS dict + MODE_DATA (documentation in the help)
+  en.py                English: STRINGS dict + MODE_DATA (documentation in the help)
 ```
 
 ### Key concepts
 
 - **`STRINGS` dict**: Flat, dot-notated keys (`"greeting.hello"`, `"gen.tk.status"`) for all UI texts
 - **`t(key, **kwargs)` function**: Returns the localized string, replaces `{placeholders}` via `.format()`, returns the key itself for missing translations (debugging aid)
-- **`MODE_DATA` dict**: How-It-Works documentation per game mode (icon, title, what, how, prompt_engineering, challenges, learnings)
+- **`MODE_DATA` dict**: Documentation per game mode in the help (icon, title, what, how, prompt_engineering, challenges, learnings)
 - **Language selector**: Compact `st.pills` widget in sidebar (Deutsch | English), stored in `st.session_state.lang`
 - **Language-specific knowledge bases**: `teekesselchen_de.json` (130 entries) and `teekesselchen_en.json` (119 entries) -- homonyms are curated per language, not translated
 - **Image prompts stay English**: The `prompt` field in all knowledge base entries is always English, since image generation models perform best in English

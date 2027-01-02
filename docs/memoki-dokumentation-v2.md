@@ -216,7 +216,8 @@ Spezial-Shapes haben `special_handling`.
 - Auswahl per Klick statt Chat, dazu ein Feld fuer den eigenen Wunsch. Gemini macht daraus Thema und Stil
 - Einzelne Bilder lassen sich neu erzeugen, das alte bleibt bei einem Fehler erhalten
 - Die englischen Motivnamen werden fuer die Anzeige uebersetzt
-- Nach Aenderungen in `frontend/` den Server neu starten, die Komponente wird nur einmal geladen
+- Hilfe ist Teil der Oberflaeche: Kurzanleitung (Texte `ui.help.*`) und die vollstaendige Dokumentation (`frontend/docs.py`, Texte `hiw.*` und `MODE_DATA`). Ein laufendes Spiel bleibt dabei erhalten. `pages/1_How_It_Works.py` ist nur noch der Direktlink `/How_It_Works`
+- Nach Aenderungen in `frontend/` oder an den Doku-Texten den Server neu starten, die Komponente wird nur einmal geladen
 
 ### Spiellogik
 - Laeuft komplett im Browser (`frontend/memoki.js`), Klicks gehen nicht an den Server

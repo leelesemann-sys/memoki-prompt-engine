@@ -14,6 +14,36 @@ STRINGS: dict[str, str] = {
     "ui.step.play": "Play",
     "ui.help": "How it works",
     "ui.help_short": "Help",
+    "ui.help.guide": "Quick guide",
+    "ui.help.back": "Close help",
+    "ui.help.prev": "Previous topic",
+    "ui.help.next": "Next topic",
+    "ui.help.topics": "Topics",
+    "ui.help.guide_lead": "Quick guide and the full MEMOKI documentation.",
+    "ui.help.create": "Choose game type, theme, style, audience and 6, 8 or 10 pairs. For your own ideas there is a free-text field.",
+    "ui.help.cards": "Each picture appears as soon as it is done. If you don’t like one, create just that one again.",
+    "ui.help.play": "Turn over two cards. If they match, they stay open. If not, they turn back after two seconds.",
+    "ui.help.modes": "The five game types",
+    "ui.help.try": "Try it",
+    "ui.help.try_label": "Try {mode}",
+    "ui.help.mode.classic": "Find two identical pictures. The familiar game, even for the youngest.",
+    "ui.help.mode.paare": "Find what belongs together: the drum and the drumstick.",
+    "ui.help.mode.teekesselchen": "Find two pictures for the same word: the chip in a computer and the chip from a bag.",
+    "ui.help.mode.mathe_abstrakt": "Count circles, stars or dice pips and find the matching number.",
+    "ui.help.mode.mathe_konkret": "Count real things and find the matching number: seven apples and the 7.",
+    "ui.help.faq": "Good to know",
+    "ui.help.faq.time": "How long does a set take?",
+    "ui.help.faq.time_answer": "Usually 10 to 30 seconds. “Classic” is the fastest because each pair needs only one picture.",
+    "ui.help.faq.wish": "What can I ask for?",
+    "ui.help.faq.wish_answer": "Theme and style in “Classic” and “Number & quantity”, for example dinosaurs in pop art style. In the other game types the motifs are fixed, so your idea only changes the style.",
+    "ui.help.faq.print": "Can I print the cards?",
+    "ui.help.faq.print_answer": "Yes. “Download (ZIP)” saves all cards as separate square pictures (PNG).",
+    "ui.help.faq.keep": "Is my set saved?",
+    "ui.help.faq.keep_answer": "No. It is gone when you reload or close the page or create a new set. Download it first.",
+    "ui.help.faq.missing": "What if a picture is missing?",
+    "ui.help.faq.missing_answer": "This happens when Google is overloaded. Use the arrow symbol below the card to create it again.",
+    "ui.help.faq.cancel": "What happens when I cancel?",
+    "ui.help.faq.cancel_answer": "No further pictures are started. Those already in progress still cost money.",
     "ui.switch_lang": "Language: English. Switch to German",
     "ui.mode": "Game type",
     "ui.style": "Style",
@@ -328,9 +358,6 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     "agent.context_header": "## CURRENT CONTEXT\n- Selected mode: {mode}\n- Pair count: {pair_count}\n",
 
     # -- How-It-Works page -------------------------------------------------
-    "hiw.back": "← Back to MEMOKI",
-    "hiw.page_title": "MEMOKI \u2013 How it Works",
-    "hiw.sidebar_title": "### \U0001f9e0 MEMOKI Docs",
     "hiw.nav.architecture": "\U0001f3d7\ufe0f Architecture Overview",
     "hiw.nav.classic": "\U0001f0cf Classic Memory",
     "hiw.nav.paare": "\U0001f46b Pairs Memory",
@@ -367,7 +394,8 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     "hiw.style.hybrid_desc": (
         "MEMOKI uses a **hybrid** style system: 10 predefined styles "
         "with optimized prompt fragments **plus** the ability to enter "
-        "any free-text style."
+        "any free-text style. Cartoon, photo and watercolor are offered directly, "
+        "everything else goes through the field for your own idea."
     ),
     "hiw.style.how_it_works": (
         '<b>How it works:</b> The function <code>resolve_style(style)</code> checks '
@@ -408,8 +436,8 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     ),
     "hiw.arch.pipeline.image_gen": "\U0001f3a8 Image Generation",
     "hiw.arch.pipeline.image_gen_desc": (
-        "Nano Banana 3 (quality) or Gemini 3.1 Flash Lite Image (fast) "
-        "generates card images in parallel via ThreadPoolExecutor."
+        "Nano Banana 3 generates up to 10 card images in parallel via ThreadPoolExecutor. "
+        "If an image fails, Gemini 3.1 Flash Lite Image steps in."
     ),
     "hiw.arch.pipeline.deck_assembly": "\U0001f0cf Deck Assembly",
     "hiw.arch.pipeline.deck_assembly_desc": "Each picture appears as soon as it is done and can be renewed on its own. The game runs right in the browser.",
@@ -422,7 +450,7 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     "hiw.arch.box.generators_desc": (
         "<code>tools/image.py</code> &mdash; Image generation via Gemini with "
         "style mapping and audience adaptation.<br>"
-        "<code>tools/content.py</code> &mdash; Content generation via LLM."
+        "<code>tools/content.py</code> &mdash; Content generation via LLM, plus free-text ideas and the translation of card names."
     ),
     "hiw.arch.box.prompts": "\u270d\ufe0f Prompts",
     "hiw.arch.box.prompts_desc": (
@@ -432,8 +460,8 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
     ),
     "hiw.arch.box.game_engine": "\U0001f3ae Game Engine",
     "hiw.arch.box.game_engine_desc": (
-        "<code>game/</code> &mdash; Card (dataclass), Deck (shuffle, manage), "
-        "GameSession (game state, flip logic, match detection)."
+        "<code>game/</code> &mdash; Card (dataclass) and Deck (manage cards, ZIP download). "
+        "Game state, flip logic and match detection run in the browser (<code>frontend/memoki.js</code>)."
     ),
     "hiw.arch.box.knowledge": "\U0001f4da Knowledge Bases",
     "hiw.arch.box.knowledge_desc": (
@@ -447,7 +475,7 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
 |-------|------|-----------------|
 | Gemini 3.5 Flash-Lite | Free-text ideas, object generation, translation | Fast, affordable, good language understanding |
 | Nano Banana 3 | Image generation (standard) | Accurate counting, low cost, clean subjects |
-| Gemini 3.1 Flash Lite Image | Image generation (fast) | Faster and cheaper for simpler subjects |
+| Gemini 3.1 Flash Lite Image | Image generation (fallback) | Steps in when the main model does not deliver an image |
 """,
 
     # Footer
@@ -591,7 +619,7 @@ MODE_DATA = {
             "Card A shows a number (e.g. **5**), Card B shows the corresponding quantity "
             "as abstract shapes (e.g. 5 circles, 5 stars, 5 hearts).\n\n"
             "The user picks a **shape style** (Circles, Stars, Hearts, Dice pips, "
-            "Fingers or Surprise). Numbers 1&ndash;10 or 1&ndash;20 are generated automatically."
+            "Fingers or Surprise). The numbers follow the number of pairs: 1&ndash;6, 1&ndash;8 or 1&ndash;10."
         ),
         "how": [
             ("1. Choose shape", "There are 6 shape options: Circles, Stars, Hearts, Dice pips, Fingers, Surprise."),
@@ -695,7 +723,7 @@ MODE_DATA = {
             "MEMOKI supports multiple languages \u2013 currently **German** and **English**. "
             "The language system (internationalization, short *i18n*) is designed so that "
             "new languages can be added with minimal effort.\n\n"
-            "All UI texts, greetings, status messages, and even the "
+            "All UI texts, messages, the quick guide, and even the "
             "game mode documentation live in separate language files. "
             "The knowledge base (Teapot Memory) is also language-specific: "
             "German homonyms (Bank, Birne, Schloss) and English homonyms "
@@ -708,8 +736,8 @@ MODE_DATA = {
             ("2. t() function", "<code>t(key, **kwargs)</code> returns the string "
              "in the current language. Placeholders are replaced via <code>.format()</code>. "
              "Missing keys return the key itself (for debugging)."),
-            ("3. Language switch", "A compact <code>st.pills</code> selector (Deutsch | English) "
-             "in the sidebar stores the choice in <code>st.session_state.lang</code>."),
+            ("3. Language switch", "The button at the top right switches between German and English "
+             "and stores the choice in <code>st.session_state.lang</code>. Options and game are kept."),
             ("4. Language-specific knowledge base", "<code>load_teekesselchen(count, lang)</code> "
              "automatically loads <code>teekesselchen_{lang}.json</code> \u2013 "
              "with fallback to the German file."),
@@ -719,18 +747,18 @@ MODE_DATA = {
         ],
         "prompt_engineering": [
             "<b>Flat key structure</b> &mdash; All strings use flat, "
-            "dot-notated keys like <code>greeting.hello</code>, <code>gen.tk.status</code>. "
+            "dot-notated keys like <code>ui.title</code>, <code>ui.help.create</code>. "
             "This avoids nested dicts and makes search/replace easy.",
             "<b>Placeholder convention</b> &mdash; Dynamic values are inserted via "
-            "<code>{num_pairs}</code>, <code>{mode_name}</code> etc. "
+            "<code>{pairs}</code>, <code>{wish}</code> etc. "
             "The <code>t()</code> function silently ignores missing placeholders.",
             "<b>Prompt vs. label separation</b> &mdash; In the Teapot Memory JSON, "
             "each entry has three fields: <code>de</code> (German label), "
             "<code>en</code> (English label), and <code>prompt</code> "
             "(detailed image prompt in English).",
-            "<b>Agent prompts are language-independent</b> &mdash; The system prompts "
-            "for the LLM agent are in English, as the agent always works "
-            "internally in English. Only the UI texts are translated.",
+            "<b>Image prompts are language-independent</b> &mdash; Motifs for free themes are created "
+            "in English because they become the image prompts. Only the card names are "
+            "translated for display.",
         ],
         "challenges": [
             ("Homonyms are language-specific",
@@ -738,13 +766,13 @@ MODE_DATA = {
              "\"Bat\" (animal/baseball bat) has no German one. "
              "Solution: Separate JSON files per language instead of one universal file."),
             ("Streamlit version on Cloud",
-             "<code>st.pills</code> (compact language selector) requires Streamlit &ge;1.39.0. "
-             "Streamlit Cloud installed older versions. "
-             "Solution: Pinned <code>requirements.txt</code> to <code>&ge;1.39.0</code>."),
+             "The custom interface uses <code>st.components.v2</code> and needs a current Streamlit version. "
+             "Streamlit Cloud used to install older versions. "
+             "Solution: The version is set in <code>requirements.txt</code> (<code>==1.69.0</code>)."),
             ("Count consistency",
-             "Greeting texts and status messages mention the number of homonyms "
+             "The options mention the number of homonyms "
              "(e.g. \"119 homonyms\"). Every time entries are added, "
-             "these numbers must be updated in both languages."),
+             "this number must be updated in both languages."),
         ],
         "learnings": [
             "<b>Separate knowledge base > translation</b> &mdash; Homonyms cannot be "

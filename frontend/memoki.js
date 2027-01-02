@@ -2,11 +2,12 @@
 //
 // Python liefert in `data` Texte, Auswahlmöglichkeiten und den Stand des Kartensets.
 // Auswahl und Spiel laufen komplett hier im Browser, damit jeder Klick sofort wirkt.
-// An Python gehen nur Ereignisse: generate, cancel, renew, lang, help.
+// An Python gehen nur Ereignisse: generate, cancel, renew, lang.
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap';
 const FLIP_BACK_MS = 2000;
 const PICTURES = '__PICTURES__'; // setzt app.py beim Laden ein
+const DOCS = '__DOCS__'; // ebenso, Dokumentation je Sprache aus frontend/docs.py
 const apps = new WeakMap();
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -38,6 +39,7 @@ class MemokiApp {
   constructor(root) {
     this.root = root;
     this.view = 'create';
+    this.help = { from: 'create', topic: 'guide' };
     this.pick = { mode: 'classic', theme: {}, style: 'cartoon', audience: 'children', pairs: 10, wish: '' };
     this.newGame([]);
     root.addEventListener('click', (e) => this.onClick(e));
@@ -53,20 +55,25 @@ class MemokiApp {
     this.data = data;
     this.send = (type, extra = {}) => send({ type, ...extra, nonce: `${Date.now()}-${Math.random()}` });
     const set = data.set;
-    if (first && set) this.view = 'cards';
     if (set?.id !== oldSet?.id) {
       this.newGame([]);
       // Erst jetzt wechseln: vorher würde kurz noch das alte Set erscheinen
       if (set) this.view = 'cards';
-      else if (this.view !== 'create') this.view = 'create';
+      else if (this.view !== 'help') this.view = 'create';
       this.pending = false;
     }
+    if (first && data.start === 'help') this.openHelp();
     if (set?.notice && set.notice.id !== oldSet?.notice?.id) this.say(this.t(`error.${set.notice.error}`));
     this.draw();
   }
 
   t(key, values = {}) {
     return (this.data.texts[key] ?? key).replace(/\{(\w+)\}/g, (m, name) => values[name] ?? m);
+  }
+
+  openHelp() {
+    if (this.view !== 'help') this.help.from = this.view;
+    this.view = 'help';
   }
 
   say(text) {
@@ -138,7 +145,10 @@ class MemokiApp {
       cancel: () => this.send('cancel'),
       renew: () => this.send('renew', { index: Number(value) }),
       lang: () => this.send('lang', { lang: value }),
-      help: () => this.send('help'),
+      help: () => this.openHelp(),
+      help_back: () => { this.view = this.help.from; },
+      topic: () => { this.help.topic = value; },
+      try: () => { pick.mode = value; this.view = 'create'; },
       zip: () => document.querySelector('.st-key-zip button')?.click(),
       view: () => {
         if (value === 'play' && !this.deck.length) this.shuffle();
@@ -151,6 +161,11 @@ class MemokiApp {
     actions[action]?.();
     this.draw();
     if (this.view !== before) this.toTop();
+    if (action === 'topic') {
+      // Wer weit unten ein anderes Thema wählt, soll an dessen Anfang landen
+      const doc = this.root.querySelector('.docs');
+      if (doc.getBoundingClientRect().top < 0) doc.scrollIntoView();
+    }
   }
 
   toTop() {
@@ -163,8 +178,8 @@ class MemokiApp {
   draw() {
     const { set } = this.data;
     if (this.ready) this.finished = set.id; // bleibt fertig, auch wenn ein Einzelbild erneuert wird
-    const view = this.view === 'play' && this.ready ? 'play' : this.view === 'cards' && set ? 'cards' : 'create';
-    const body = { create: () => this.createView(), cards: () => this.cardsView(), play: () => this.playView() }[view]();
+    const view = this.view === 'help' ? 'help' : this.view === 'play' && this.ready ? 'play' : this.view === 'cards' && set ? 'cards' : 'create';
+    const body = { create: () => this.createView(), cards: () => this.cardsView(), play: () => this.playView(), help: () => this.helpView() }[view]();
     const template = document.createElement('template');
     template.innerHTML = `<div class="app ${view === 'play' ? 'table' : ''}" lang="${this.data.lang}">${this.header(view)}${body}<div class="toast" role="status">${esc(this.toast)}</div></div>`;
     morphChildren(this.root.querySelector('.root'), template.content);
@@ -176,7 +191,7 @@ class MemokiApp {
     return `<header><div class="bar">
       <div class="brand">${LOGO}<span>Memoki</span></div>
       <nav aria-label="${esc(this.t('steps'))}">${step('create', true)}${step('cards', !!this.data.set)}${step('play', this.ready)}</nav>
-      <div class="tools"><button type="button" data-do="help"><span class="long">${esc(this.t('help'))}</span><span class="short">${esc(this.t('help_short'))}</span></button><button type="button" class="lang" data-do="lang" data-value="${other}" aria-label="${esc(this.t('switch_lang'))}">${this.data.lang.toUpperCase()}</button></div>
+      <div class="tools"><button type="button" data-do="help" ${view === 'help' ? 'aria-current="page"' : ''}><span class="long">${esc(this.t('help'))}</span><span class="short">${esc(this.t('help_short'))}</span></button><button type="button" class="lang" data-do="lang" data-value="${other}" aria-label="${esc(this.t('switch_lang'))}">${this.data.lang.toUpperCase()}</button></div>
     </div></header>`;
   }
 
@@ -241,6 +256,41 @@ class MemokiApp {
       ${ready ? '' : `<div class="progress" role="progressbar" aria-label="${esc(this.t('progress'))}" aria-valuemin="0" aria-valuemax="${set.total}" aria-valuenow="${done}"><div style="width: ${(done / set.total) * 100}%"></div></div>`}
       <div class="tiles ${set.mode === 'classic' ? '' : 'double'}">${[...tiles.values()].map((html) => `<div class="tile">${html}</div>`).join('')}</div>
     </main>`;
+  }
+
+  helpView() {
+    const docs = DOCS[this.data.lang];
+    const topics = [{ id: 'guide', label: this.t('help.guide') }, ...docs.topics];
+    const topic = topics.find((x) => x.id === this.help.topic);
+    const mode = this.data.modes.find((m) => m.id === topic.id);
+    const turn = (step, key) => {
+      const other = topics[topics.indexOf(topic) + step];
+      return other ? `<button type="button" class="${key}" data-do="topic" data-value="${other.id}"><small>${esc(this.t(`help.${key}`))}</small>${esc(other.label)}</button>` : '';
+    };
+    return `<main class="help">
+      <div class="head"><div><h1>${esc(this.t('help'))}</h1><p>${esc(this.t('help.guide_lead'))}</p></div>
+        <div class="actions"><button type="button" class="btn" data-do="help_back">${esc(this.t('help.back'))}</button></div></div>
+      <div class="docs">
+        <div class="topics" role="group" aria-label="${esc(this.t('help.topics'))}">${topics.map((x) => `<button type="button" data-do="topic" data-value="${x.id}" aria-pressed="${x === topic}">${esc(x.label)}</button>`).join('')}</div>
+        <div class="page">
+          ${topic.html ? `<article class="doc">${topic.html}${mode ? `<button type="button" class="btn main" data-do="try" data-value="${mode.id}">${esc(this.t('help.try_label', { mode: mode.name }))}</button>` : ''}</article>` : `<div class="doc guide">${this.guide()}</div>`}
+          <div class="pager">${turn(-1, 'prev')}${turn(1, 'next')}</div>
+        </div>
+      </div>
+      <footer>${docs.footer}</footer>
+    </main>`;
+  }
+
+  guide() {
+    const pic = (name) => `<img src="${PICTURES[name]}" alt="">`;
+    const steps = { create: pic('seestern') + pic('fisch'), cards: pic('trommel') + `<span class="again">${RENEW}</span>`, play: pic('ball') + back(true) };
+    return `<ol class="steps">${Object.entries(steps).map(([id, art]) => `<li><span class="duo" aria-hidden="true">${art}</span><div><h2>${esc(this.t(`step.${id}`))}</h2><p>${esc(this.t(`help.${id}`))}</p></div></li>`).join('')}</ol>
+      <section class="block"><h2>${esc(this.t('help.modes'))}</h2><div class="kinds">${this.data.modes.map((m) => `<article>
+        <span class="duo" aria-hidden="true">${pic(m.a)}${m.digit ? `<span class="digit">${m.digit}</span>` : pic(m.b)}</span>
+        <div><h3>${esc(m.name)}</h3><p>${esc(this.t(`help.mode.${m.id}`))}</p></div>
+        <button type="button" class="chip" data-do="try" data-value="${m.id}" aria-label="${esc(this.t('help.try_label', { mode: m.name }))}">${esc(this.t('help.try'))}</button>
+      </article>`).join('')}</div></section>
+      <section class="block"><h2>${esc(this.t('help.faq'))}</h2><dl class="faq">${['time', 'wish', 'print', 'keep', 'missing', 'cancel'].map((id) => `<div><dt>${esc(this.t(`help.faq.${id}`))}</dt><dd>${esc(this.t(`help.faq.${id}_answer`))}</dd></div>`).join('')}</dl></section>`;
   }
 
   playView() {

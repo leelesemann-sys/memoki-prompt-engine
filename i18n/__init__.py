@@ -27,6 +27,9 @@ LANG_OPTIONS = [
     ("en", "English"),
 ]
 
+# Dokumentation je Spielart fuer die Hilfe (frontend/docs.py)
+MODE_DATA: dict[str, dict] = {"de": de.MODE_DATA, "en": en.MODE_DATA}
+
 DEFAULT_LANG = "de"
 
 
@@ -61,14 +64,6 @@ def t(key: str, **kwargs) -> str:
         except (KeyError, IndexError):
             pass  # Fehlende Platzhalter still ignorieren
     return text
-
-
-def get_mode_data() -> dict:
-    """Gibt die MODE_DATA-Struktur in der aktuellen Sprache zurueck."""
-    lang = get_lang()
-    if lang == "en":
-        return en.MODE_DATA
-    return de.MODE_DATA
 
 
 def _on_lang_change():
