@@ -4,7 +4,7 @@
 # Flache Strings fuer t()-Lookups
 # ============================================================================
 
-STRINGS: dict = {
+STRINGS: dict[str, str] = {
 
     # ── Oberfläche (frontend/memoki.js) ──
     "ui.title": "Was für ein Memory soll es werden?",
@@ -14,14 +14,12 @@ STRINGS: dict = {
     "ui.step.play": "Spielen",
     "ui.help": "So funktioniert’s",
     "ui.help_short": "Hilfe",
-    "ui.help.guide": "Anleitung",
-    "ui.help.tech": "Technik",
-    "ui.help.back": "Zurück",
+    "ui.help.guide": "Kurzanleitung",
+    "ui.help.back": "Hilfe schließen",
+    "ui.help.prev": "Vorheriges Thema",
+    "ui.help.next": "Nächstes Thema",
     "ui.help.topics": "Themen",
-    "ui.help.guide_title": "So funktioniert’s",
-    "ui.help.guide_lead": "In drei Schritten zum eigenen Memory.",
-    "ui.help.tech_title": "Die Technik dahinter",
-    "ui.help.tech_lead": "Wie MEMOKI gebaut ist und was wir dabei gelernt haben.",
+    "ui.help.guide_lead": "Kurzanleitung und die ganze Dokumentation zu MEMOKI.",
     "ui.help.create": "Wähle Spielart, Thema, Stil, Zielgruppe und 6, 8 oder 10 Paare. Für eigene Ideen gibt es das Wunschfeld.",
     "ui.help.cards": "Jedes Bild erscheint, sobald es fertig ist. Gefällt dir eines nicht, erzeugst du nur dieses neu.",
     "ui.help.play": "Decke zwei Karten auf. Passen sie zusammen, bleiben sie offen. Sonst drehen sie sich nach zwei Sekunden wieder um.",
@@ -359,128 +357,202 @@ Hinweis: "shape" nur bei mathe_abstrakt n\u00f6tig, bei anderen Modi weglassen.
 
     "agent.context_header": "## AKTUELLER KONTEXT\n- Gew\u00e4hlte Variante: {mode}\n- Paarzahl: {pair_count}\n",
 
-    # ── Hilfe, Technik-Teil (frontend/technik.py) ──
-    "hiw.arch.header": "Architektur",
-    "hiw.style.header": "Stil und Zielgruppe",
-    "hiw.i18n.header": "Sprachen",
-    "hiw.arch.intro": "MEMOKI verbindet fünf Spielarten, drei Gemini-Modelle und drei kuratierte Wissensbasen. Die Oberfläche läuft im Browser, Motive und Bilder entstehen auf dem Server.",
-    "hiw.arch.pipeline_title": "Vom Klick zum Kartenset",
-    "hiw.arch.structure_title": "Aufbau des Projekts",
-    "hiw.arch.models_title": "KI-Modelle",
-    "hiw.mode.how_title": "Ablauf",
-    "hiw.mode.details_prompts": "So sind die Prompts gebaut",
-    "hiw.mode.details_i18n": "So sind die Texte aufgebaut",
-    "hiw.mode.challenges_title": "Herausforderungen und Lösungen",
-    "hiw.mode.learnings_title": "Gelernt",
-    "hiw.style.hybrid_desc": "MEMOKI kennt 10 vordefinierte Stile mit erprobten Prompt-Bausteinen. Drei davon stehen in der Auswahl. Über das Wunschfeld ist jeder andere Stil möglich.",
-    "hiw.style.how_it_works": "Die Funktion <code>resolve_style(style)</code> sucht den Stil in der <code>STYLE_MAP</code>. Steht er dort, kommt der erprobte Baustein in den Prompt. Sonst geht die freie Beschreibung direkt hinein.",
-    "hiw.style.predefined_title": "Vordefinierte Stile",
-    "hiw.style.freetext_title": "Freie Stile",
-    "hiw.style.freetext_desc": "Gemini macht aus einem Wunsch eine englische Stilbeschreibung, zum Beispiel:",
-    "hiw.style.audience_title": "Zielgruppen",
-    "hiw.style.audience_desc": "Jeder Bild-Prompt bekommt passende Zusätze:",
-    "hiw.arch.pipeline.options": "Auswahl",
-    "hiw.arch.pipeline.content": "Motive festlegen",
-    "hiw.arch.pipeline.prompt_building": "Prompts bauen",
-    "hiw.arch.pipeline.image_gen": "Bilder erzeugen",
-    "hiw.arch.pipeline.deck_assembly": "Anzeigen und spielen",
-    "hiw.arch.pipeline.image_gen_desc": "Nano Banana 3 erzeugt bis zu zehn Bilder gleichzeitig. Scheitert ein Bild, springt Gemini 3.1 Flash Lite Image ein.",
-    "hiw.arch.box.frontend": "Oberfläche",
-    "hiw.arch.box.agent": "Erzeugung",
-    "hiw.arch.box.generators": "Anbindung an Gemini",
-    "hiw.arch.box.prompts": "Prompts",
-    "hiw.arch.box.game_engine": "Karten",
-    "hiw.arch.box.knowledge": "Wissensbasen",
-    "hiw.arch.box.game_engine_desc": "<code>game/</code> &mdash; Karte und Kartenset samt ZIP-Download. Das Spiel selbst läuft im Browser.",
-    "hiw.arch.model.chat": "Gemini 3.5 Flash-Lite",
-    "hiw.arch.model.chat_desc": "Wertet freie Wünsche aus, findet Motive und übersetzt Kartennamen. Schnell, günstig und gut im Sprachverständnis.",
-    "hiw.arch.model.image": "Nano Banana 3",
-    "hiw.arch.model.image_desc": "Erzeugt die Bilder. Zählt genau, ist günstig und liefert saubere Motive.",
-    "hiw.arch.model.fallback": "Gemini 3.1 Flash Lite Image",
-    "hiw.arch.model.fallback_desc": "Ersatz, falls das Hauptmodell ein Bild nicht liefert.",
-    "hiw.arch.pipeline.options_desc": "Spielart, Thema, Stil, Zielgruppe und Paarzahl werden angeklickt. Einen freien Wunsch übersetzt Gemini 3.5 Flash-Lite in Thema und Stil.",
-    "hiw.arch.pipeline.content_desc": "Je nach Modus werden Objekte per LLM generiert oder aus kuratierten Wissensbasen geladen (Teekesselchen, Paare, Shapes).",
-    "hiw.arch.pipeline.prompt_building_desc": "Spezialisierte Prompt-Builder erzeugen optimierte Bild-Prompts mit Stil, Zielgruppe und modus-spezifischen Anpassungen.",
+    # ── How-It-Works Seite ────────────────────────────────────────────────
+    "hiw.nav.architecture": "\U0001f3d7\ufe0f Architektur-\u00dcbersicht",
+    "hiw.nav.classic": "\U0001f0cf Klassisches Memory",
+    "hiw.nav.paare": "\U0001f46b Paare-Memory",
+    "hiw.nav.teekesselchen": "\U0001f9c6 Teekesselchen",
+    "hiw.nav.mathe_abstrakt": "\U0001f522 Mathe I (Abstrakt)",
+    "hiw.nav.mathe_konkret": "\U0001f9ee Mathe II (Konkret)",
+    "hiw.nav.style": "\U0001f3a8 Stil & Zielgruppen",
+    "hiw.nav.i18n": "\U0001f310 Sprachen (i18n)",
+
+    # Architecture page
+    "hiw.arch.header": "\U0001f3d7\ufe0f Architektur-\u00dcbersicht",
+    "hiw.arch.subheader": "Wie MEMOKI unter der Haube funktioniert",
+    "hiw.arch.kpi_title": "\U0001f4ca Auf einen Blick",
+    "hiw.arch.kpi.modes": "Spielmodi",
+    "hiw.arch.kpi.styles": "Bildstile",
+    "hiw.arch.kpi.models": "Gemini-Modelle",
+    "hiw.arch.kpi.knowledge": "Wissensbasen",
+    "hiw.arch.pipeline_title": "\U0001f504 Die MEMOKI-Pipeline",
+    "hiw.arch.structure_title": "\U0001f4c1 Projekt-Struktur",
+    "hiw.arch.models_title": "\U0001f9e0 KI-Modelle im Einsatz",
+
+    # Mode page
+    "hiw.mode.subheader": "Spielmodus-Dokumentation &mdash; Wie es funktioniert und was wir gelernt haben",
+    "hiw.mode.what_title": "\U0001f3af Was es macht",
+    "hiw.mode.how_title": "\u2699\ufe0f Wie es funktioniert",
+    "hiw.mode.pe_title": "\u270d\ufe0f Prompt Engineering",
+    "hiw.mode.challenges_title": "\U0001f527 Herausforderungen & L\u00f6sungen",
+    "hiw.mode.learnings_title": "\U0001f4a1 Learnings",
+
+    # Style page
+    "hiw.style.header": "\U0001f3a8 Stil & Zielgruppen",
+    "hiw.style.subheader": "Das hybride Stil-System und die Zielgruppen-Anpassung",
+    "hiw.style.hybrid_title": "\U0001f58c\ufe0f Das Hybrid-Stil-System",
+    "hiw.style.hybrid_desc": (
+        "MEMOKI verwendet ein **hybrides** Stil-System: 10 vordefinierte Stile "
+        "mit optimierten Prompt-Fragmenten **plus** die M\u00f6glichkeit, beliebige "
+        "Freitext-Stile einzugeben. Cartoon, Foto und Aquarell stehen direkt zur Auswahl, "
+        "alles andere geht über das Feld für den eigenen Wunsch."
+    ),
+    "hiw.style.how_it_works": (
+        '<b>Wie es funktioniert:</b> Die Funktion <code>resolve_style(style)</code> pr\u00fcft, '
+        'ob der Stil in der <code>STYLE_MAP</code> existiert. Wenn ja, wird das optimierte '
+        'Prompt-Fragment verwendet. Wenn nein, wird der Freitext direkt als Stil-Beschreibung '
+        'in den Prompt eingef\u00fcgt.'
+    ),
+    "hiw.style.predefined_title": "**Vordefinierte Stile:**",
+    "hiw.style.audience_title": "\U0001f3af Zielgruppen-Anpassung",
+    "hiw.style.audience_desc": (
+        "Jeder Bild-Prompt wird automatisch mit zielgruppenspezifischen "
+        "Attributen angereichert:"
+    ),
+    "hiw.style.audience.children": "Kinder",
+    "hiw.style.audience.teenagers": "Teenager",
+    "hiw.style.audience.adults": "Erwachsene",
+    "hiw.style.freetext_title": "\U0001f196 Freitext-Stile",
+    "hiw.style.freetext_desc": (
+        "Neben den vordefinierten Stilen k\u00f6nnen User beliebige Stile eingeben. "
+        "Gemini formuliert diese als englische Stil-Beschreibung:"
+    ),
+    "hiw.style.user_says": 'User sagt: <b>"{input}"</b>',
+    "hiw.style.prompt_becomes": "Prompt wird: <code>{output}</code>",
+    "hiw.style.learnings_title": "\U0001f4a1 Learnings",
+
+    # Architecture page content
+    "hiw.arch.pipeline.chat_agent": "🎛️ Auswahl",
+    "hiw.arch.pipeline.chat_agent_desc": "Spielart, Thema, Stil, Zielgruppe und Paarzahl werden angeklickt. Einen freien Wunsch übersetzt Gemini 3.5 Flash-Lite in Thema und Stil.",
+    "hiw.arch.pipeline.content": "\U0001f4cb Content-Generierung",
+    "hiw.arch.pipeline.content_desc": (
+        "Je nach Modus werden Objekte per LLM generiert oder "
+        "aus kuratierten Wissensbasen geladen (Teekesselchen, Paare, Shapes)."
+    ),
+    "hiw.arch.pipeline.prompt_building": "\u270d\ufe0f Prompt-Building",
+    "hiw.arch.pipeline.prompt_building_desc": (
+        "Spezialisierte Prompt-Builder erzeugen optimierte Bild-Prompts "
+        "mit Stil, Zielgruppe und modus-spezifischen Anpassungen."
+    ),
+    "hiw.arch.pipeline.image_gen": "\U0001f3a8 Bild-Generierung",
+    "hiw.arch.pipeline.image_gen_desc": (
+        "Nano Banana 3 generiert bis zu 10 Kartenbilder parallel via ThreadPoolExecutor. "
+        "Scheitert ein Bild, springt Gemini 3.1 Flash Lite Image ein."
+    ),
+    "hiw.arch.pipeline.deck_assembly": "\U0001f0cf Deck-Assembly",
     "hiw.arch.pipeline.deck_assembly_desc": "Jedes Bild erscheint, sobald es fertig ist, und lässt sich einzeln erneuern. Gespielt wird direkt im Browser.",
+
+    "hiw.arch.box.frontend": "\U0001f3ad Frontend",
     "hiw.arch.box.frontend_desc": "<code>app.py</code> und <code>frontend/</code> &mdash; Eigene Streamlit-Komponente für Auswahl, Karten und Spiel. Das Spiel läuft komplett im Browser.",
+    "hiw.arch.box.agent": "⚙️ Erzeugung",
     "hiw.arch.box.agent_desc": "<code>game/generation.py</code> &mdash; Legt die Motive fest und erzeugt die Bilder parallel im Hintergrund.",
-    "hiw.arch.box.generators_desc": "<code>tools/image.py</code> &mdash; Bildgenerierung via Gemini mit Stil-Mapping und Zielgruppen-Anpassung.<br><code>tools/content.py</code> &mdash; Content-Generierung per LLM.",
-    "hiw.arch.box.prompts_desc": "<code>prompts/</code> &mdash; Spezialisierte Prompt-Builder pro Modus: Classic, Paare, Teekesselchen, Mathe I, Mathe II. Jeder mit eigenen Optimierungen und Sonderfällen.",
-    "hiw.arch.box.knowledge_desc": "<code>knowledge/</code> &mdash; Kuratierte JSON-Dateien: Teekesselchen (Homonyme mit 2 Bedeutungen), Paare (logisch zusammengehörige Objekte), Math-Shapes (abstrakte Formen).",
-    "hiw.style.learnings": [
-        "<b>Hybrides System ist optimal</b> &mdash; Vordefinierte Stile garantieren Qualität, Freitext ermöglicht Kreativität.",
-        "<b>Stil-Konsistenz über Karten</b> &mdash; Der Stil-Prompt muss stark genug sein, um über 10 bis 20 verschiedene Motive hinweg einen einheitlichen Look zu erzeugen.",
-        "<b>Zielgruppe beeinflusst alles</b> &mdash; Nicht nur Farben ändern sich, sondern auch Formen (runder für Kinder) und Details (feiner für Erwachsene).",
-    ],
+    "hiw.arch.box.generators": "\U0001f5bc\ufe0f Generatoren",
+    "hiw.arch.box.generators_desc": (
+        "<code>tools/image.py</code> &mdash; Bildgenerierung via Gemini mit "
+        "Stil-Mapping und Zielgruppen-Anpassung.<br>"
+        "<code>tools/content.py</code> &mdash; Content-Generierung per LLM, dazu freie Wünsche und die Übersetzung der Kartennamen."
+    ),
+    "hiw.arch.box.prompts": "\u270d\ufe0f Prompts",
+    "hiw.arch.box.prompts_desc": (
+        "<code>prompts/</code> &mdash; Spezialisierte Prompt-Builder pro Modus: "
+        "Classic, Paare, Teekesselchen, Mathe I, Mathe II. Jeder mit eigenen "
+        "Optimierungen und Sonderf\u00e4llen."
+    ),
+    "hiw.arch.box.game_engine": "\U0001f3ae Game Engine",
+    "hiw.arch.box.game_engine_desc": (
+        "<code>game/</code> &mdash; Card (Dataclass) und Deck (Karten verwalten, ZIP-Download). "
+        "Spielzustand, Flip-Logik und Match-Erkennung laufen im Browser (<code>frontend/memoki.js</code>)."
+    ),
+    "hiw.arch.box.knowledge": "\U0001f4da Wissensbasen",
+    "hiw.arch.box.knowledge_desc": (
+        "<code>knowledge/</code> &mdash; Kuratierte JSON-Dateien: "
+        "Teekesselchen (Homonyme mit 2 Bedeutungen), Paare (logisch zusammengeh\u00f6rige "
+        "Objekte), Math-Shapes (abstrakte Formen)."
+    ),
+
+    "hiw.arch.models_table": """\
+| Modell | Aufgabe | Warum dieses Modell? |
+|--------|---------|---------------------|
+| Gemini 3.5 Flash-Lite | Freie Wünsche, Objekt-Generierung, Übersetzung | Schnell, g\u00fcnstig, gutes Sprachverst\u00e4ndnis |
+| Nano Banana 3 | Bildgenerierung (Standard) | Genau beim Z\u00e4hlen, g\u00fcnstig, saubere Motive |
+| Gemini 3.1 Flash Lite Image | Bildgenerierung (Ersatz) | Springt ein, wenn das Hauptmodell ein Bild nicht liefert |
+""",
+
+    # Footer
+    "hiw.footer": "MEMOKI &mdash; KI-Memory-Spiele-Macher | Built with Streamlit & Google Gemini",
 }
 
 
 # ============================================================================
-# MODE_DATA fuer den Technik-Teil der Hilfe (verschachtelte Struktur)
+# MODE_DATA fuer How-It-Works Seite (verschachtelte Struktur)
 # ============================================================================
 
 MODE_DATA = {
     "classic": {
+        "icon": "\U0001f0cf",
+        "title": "Klassisches Memory",
         "what": (
             "Im klassischen Modus generiert MEMOKI Bildpaare zu einem frei "
-            "wählbaren Thema. Der User nennt ein Thema (z.B. *Tiere*, *Fahrzeuge*, "
+            "w\u00e4hlbaren Thema. Der User nennt ein Thema (z.B. *Tiere*, *Fahrzeuge*, "
             "*Weltraum*), und das System erzeugt passende Motive als identische Kartenpaare.\n\n"
             "Jedes Paar besteht aus zwei identischen Karten mit demselben Motiv. "
             "Die Spieler decken Karten auf und suchen die passenden Paare."
         ),
         "how": [
-            ("1. Thema wählen", "Thema, Stil und Zielgruppe anklicken oder einen eigenen Wunsch eingeben."),
+            ("1. Thema w\u00e4hlen", "Thema, Stil und Zielgruppe anklicken oder einen eigenen Wunsch eingeben."),
             ("2. Objekte generieren", "Gemini 3.5 Flash-Lite generiert eine Liste passender Objekte per LLM-Call."),
-            ("3. Prompts bauen", "<code>build_image_prompt()</code> erstellt für jedes Objekt einen optimierten Bild-Prompt."),
+            ("3. Prompts bauen", "<code>build_image_prompt()</code> erstellt f\u00fcr jedes Objekt einen optimierten Bild-Prompt."),
             ("4. Bilder erzeugen", "Nano Banana 3 generiert die Kartenbilder parallel (ThreadPoolExecutor)."),
             ("5. Deck erstellen", "Jedes Bild wird verdoppelt, gemischt und als spielbares Deck ausgegeben."),
         ],
         "prompt_engineering": [
             "<b>Objekt-Generierung</b> &mdash; Der Content-Prompt fordert visuell unterscheidbare, "
             "konkrete Objekte. Abstrakte Konzepte und Synonyme werden explizit ausgeschlossen.",
-            "<b>Stil-Anpassung</b> &mdash; Das Hybrid-System löst bekannte Stil-Keys (z.B. <code>cartoon</code>) "
-            "in detaillierte Prompt-Fragmente auf, lässt aber auch Freitext durch (z.B. <code>van Gogh</code>).",
+            "<b>Stil-Anpassung</b> &mdash; Das Hybrid-System l\u00f6st bekannte Stil-Keys (z.B. <code>cartoon</code>) "
+            "in detaillierte Prompt-Fragmente auf, l\u00e4sst aber auch Freitext durch (z.B. <code>van Gogh</code>).",
             "<b>Zielgruppen-Tuning</b> &mdash; Je nach Audience werden Attribute wie <code>cute, friendly</code> "
-            "(Kinder) oder <code>sophisticated, elegant</code> (Erwachsene) ergänzt.",
-            "<b>Weißer Hintergrund</b> &mdash; Alle Prompts enden mit <code>pure white background, no text, "
-            "square format</code> für konsistente Kartenlayouts.",
+            "(Kinder) oder <code>sophisticated, elegant</code> (Erwachsene) erg\u00e4nzt.",
+            "<b>Wei\u00dfer Hintergrund</b> &mdash; Alle Prompts enden mit <code>pure white background, no text, "
+            "square format</code> f\u00fcr konsistente Kartenlayouts.",
         ],
         "challenges": [
-            ("Objekt-Qualität", "Der LLM generiert manchmal zu ähnliche oder zu abstrakte Objekte. "
-             "Gelöst durch detaillierte Beispiele und Negativbeispiele im Prompt."),
+            ("Objekt-Qualit\u00e4t", "Der LLM generiert manchmal zu \u00e4hnliche oder zu abstrakte Objekte. "
+             "Gel\u00f6st durch detaillierte Beispiele und Negativbeispiele im Prompt."),
             ("Stil-Konsistenz", "Verschiedene Objekte im selben Stil halten &mdash; der Stil-Prompt "
-             "muss stark genug sein, um den Look über alle Karten hinweg einheitlich zu halten."),
+             "muss stark genug sein, um den Look \u00fcber alle Karten hinweg einheitlich zu halten."),
         ],
         "learnings": [
             "<b>Few-Shot-Beispiele wirken</b> &mdash; Gute und schlechte Beispiele im Content-Prompt "
-            "verbessern die Objekt-Qualität drastisch.",
+            "verbessern die Objekt-Qualit\u00e4t drastisch.",
             "<b>Parallelisierung lohnt sich</b> &mdash; 10 Bilder parallel statt sequenziell spart "
             "erheblich Zeit bei der Generierung.",
         ],
     },
 
     "paare": {
+        "icon": "\U0001f46b",
+        "title": "Paare-Memory",
         "what": (
-            "Im Paare-Modus bestehen die Kartenpaare aus zwei *zusammengehörigen* "
+            "Im Paare-Modus bestehen die Kartenpaare aus zwei *zusammengeh\u00f6rigen* "
             "aber *unterschiedlichen* Motiven. Zum Beispiel: Hund & Knochen, "
-            "Schlüssel & Schloss, Nadel & Faden.\n\n"
-            "Die Spieler müssen erkennen, welche zwei verschiedenen Bilder "
-            "logisch zusammengehören &mdash; eine anspruchsvollere Variante als identische Paare."
+            "Schl\u00fcssel & Schloss, Nadel & Faden.\n\n"
+            "Die Spieler m\u00fcssen erkennen, welche zwei verschiedenen Bilder "
+            "logisch zusammengeh\u00f6ren &mdash; eine anspruchsvollere Variante als identische Paare."
         ),
         "how": [
-            ("1. Thema wählen", "Thema, Stil und Zielgruppe anklicken."),
-            ("2. Paare laden", "Zusammengehörige Objekt-Paare werden aus der <code>pairs_v2.json</code> Wissensbasis geladen."),
-            ("3. Prompts bauen", "Für jedes Objekt wird ein eigener Bild-Prompt erstellt (Objekt A und Objekt B getrennt)."),
+            ("1. Thema w\u00e4hlen", "Thema, Stil und Zielgruppe anklicken."),
+            ("2. Paare laden", "Zusammengeh\u00f6rige Objekt-Paare werden aus der <code>pairs_v2.json</code> Wissensbasis geladen."),
+            ("3. Prompts bauen", "F\u00fcr jedes Objekt wird ein eigener Bild-Prompt erstellt (Objekt A und Objekt B getrennt)."),
             ("4. Bilder erzeugen", "Beide Bilder eines Paares werden parallel generiert."),
             ("5. Deck erstellen", "Die Karten werden gemischt, jedes Paar hat eine gemeinsame <code>pair_id</code>."),
         ],
         "prompt_engineering": [
-            "<b>Paar-Kohärenz</b> &mdash; Beide Objekte eines Paares müssen im selben Stil generiert werden, "
-            "damit sie visuell als zusammengehörig erkennbar sind.",
+            "<b>Paar-Koh\u00e4renz</b> &mdash; Beide Objekte eines Paares m\u00fcssen im selben Stil generiert werden, "
+            "damit sie visuell als zusammengeh\u00f6rig erkennbar sind.",
             "<b>Eindeutigkeit</b> &mdash; Jedes Objekt muss eindeutig dargestellt werden &mdash; "
-            "ein Schlüssel darf nicht wie ein Schloss aussehen und umgekehrt.",
+            "ein Schl\u00fcssel darf nicht wie ein Schloss aussehen und umgekehrt.",
             "<b>Wissensbasis-Kuratierung</b> &mdash; Die Paare in <code>pairs_v2.json</code> sind manuell kuratiert, "
-            "um sicherzustellen, dass die Zuordnung für die Zielgruppe klar ist.",
+            "um sicherzustellen, dass die Zuordnung f\u00fcr die Zielgruppe klar ist.",
             "<b>Anti-Morphing</b> &mdash; Der Bild-Prompt verbietet explizit Anthropomorphismus: "
             "<code>do NOT reshape it into an animal, do NOT add faces, eyes, or animal features</code>. "
             "Ohne diese Regel verwandelt Gemini Alltagsobjekte gerne in niedliche Charaktere.",
@@ -488,164 +560,172 @@ MODE_DATA = {
         "challenges": [
             ("Paar-Erkennung", "Die logische Verbindung muss auch visuell erkennbar sein. "
              "Zu abstrakte Paare (z.B. Ursache & Wirkung) funktionieren als Bild nicht."),
-            ("Schwierigkeitsbalance", "Paare müssen herausfordernd genug sein, aber nicht zu obskur &mdash; "
-             "besonders für Kinder eine Gratwanderung."),
+            ("Schwierigkeitsbalance", "Paare m\u00fcssen herausfordernd genug sein, aber nicht zu obskur &mdash; "
+             "besonders f\u00fcr Kinder eine Gratwanderung."),
         ],
         "learnings": [
-            "<b>Kuratierte Wissensbasis > LLM-Generierung</b> &mdash; Für Paare ist eine "
-            "handgepflegte JSON-Datei zuverlässiger als LLM-generierte Zuordnungen.",
-            "<b>Kulturelle Sensibilität</b> &mdash; Manche Paare sind kulturabhängig "
-            "(z.B. Brezel & Bier funktioniert in DE, aber nicht überall).",
+            "<b>Kuratierte Wissensbasis > LLM-Generierung</b> &mdash; F\u00fcr Paare ist eine "
+            "handgepflegte JSON-Datei zuverl\u00e4ssiger als LLM-generierte Zuordnungen.",
+            "<b>Kulturelle Sensibilit\u00e4t</b> &mdash; Manche Paare sind kulturabh\u00e4ngig "
+            "(z.B. Brezel & Bier funktioniert in DE, aber nicht \u00fcberall).",
         ],
     },
 
     "teekesselchen": {
+        "icon": "\U0001f9c6",
+        "title": "Teekesselchen",
         "what": (
-            "Teekesselchen sind Wörter mit mehreren Bedeutungen (Homonyme). "
-            "Zum Beispiel: *Bank* (Sitzbank vs. Geldinstitut), *Birne* (Obst vs. Glühbirne), "
-            "*Schloss* (Gebäude vs. Türschloss).\n\n"
+            "Teekesselchen sind W\u00f6rter mit mehreren Bedeutungen (Homonyme). "
+            "Zum Beispiel: *Bank* (Sitzbank vs. Geldinstitut), *Birne* (Obst vs. Gl\u00fchbirne), "
+            "*Schloss* (Geb\u00e4ude vs. T\u00fcrschloss).\n\n"
             "Karte A zeigt die eine Bedeutung als Bild, Karte B die andere Bedeutung. "
-            "Die Spieler müssen erkennen, dass beide Bilder dasselbe Wort darstellen."
+            "Die Spieler m\u00fcssen erkennen, dass beide Bilder dasselbe Wort darstellen."
         ),
         "how": [
-            ("1. Kein Thema nötig", "Teekesselchen kommen aus der kuratierten, sprachspezifischen Wissensbasis (<code>teekesselchen_de.json</code> / <code>teekesselchen_en.json</code>)."),
-            ("2. Wörter auswählen", "<code>load_teekesselchen()</code> wählt zufällig N Einträge mit beiden Bedeutungen."),
-            ("3. Prompts bauen", "Für jede Bedeutung wird ein separater Bild-Prompt erstellt, der die spezifische Bedeutung klar darstellt."),
+            ("1. Kein Thema n\u00f6tig", "Teekesselchen kommen aus der kuratierten, sprachspezifischen Wissensbasis (<code>teekesselchen_de.json</code> / <code>teekesselchen_en.json</code>)."),
+            ("2. W\u00f6rter ausw\u00e4hlen", "<code>load_teekesselchen()</code> w\u00e4hlt zuf\u00e4llig N Eintr\u00e4ge mit beiden Bedeutungen."),
+            ("3. Prompts bauen", "F\u00fcr jede Bedeutung wird ein separater Bild-Prompt erstellt, der die spezifische Bedeutung klar darstellt."),
             ("4. Bilder erzeugen", "Beide Bedeutungen werden als separate Karten generiert."),
-            ("5. Rätsel-Deck", "Die Karten werden gemischt &mdash; das Rätsel: Welche zwei Bilder gehören zum selben Wort?"),
+            ("5. R\u00e4tsel-Deck", "Die Karten werden gemischt &mdash; das R\u00e4tsel: Welche zwei Bilder geh\u00f6ren zum selben Wort?"),
         ],
         "prompt_engineering": [
-            "<b>Bedeutungs-Disambiguierung</b> &mdash; Der Prompt muss unmissverständlich klarmachen, "
+            "<b>Bedeutungs-Disambiguierung</b> &mdash; Der Prompt muss unmissverst\u00e4ndlich klarmachen, "
             "WELCHE Bedeutung gemeint ist. <code>\"A wooden park bench in a park\"</code> statt nur <code>\"Bank\"</code>.",
             "<b>Englische Bild-Prompts</b> &mdash; Die Bildgenerierung arbeitet auf Englisch, "
             "die Bedeutungen werden in der Wissensbasis bereits als englische Prompts gespeichert.",
-            "<b>Keine Texthinweise</b> &mdash; Die Bilder dürfen keinen Text enthalten, der das Wort verrät. "
-            "Nur die visuelle Darstellung zählt.",
+            "<b>Keine Texthinweise</b> &mdash; Die Bilder d\u00fcrfen keinen Text enthalten, der das Wort verr\u00e4t. "
+            "Nur die visuelle Darstellung z\u00e4hlt.",
         ],
         "challenges": [
-            ("Homonym-Qualität", "Nicht jedes Homonym eignet sich &mdash; beide Bedeutungen müssen "
+            ("Homonym-Qualit\u00e4t", "Nicht jedes Homonym eignet sich &mdash; beide Bedeutungen m\u00fcssen "
              "gut als Bild darstellbar sein. <code>Ton</code> (Klang vs. Erde) ist z.B. schwierig."),
-            ("Schwierigkeitsgrad", "Die beiden Bilder dürfen sich nicht zu ähnlich sehen "
+            ("Schwierigkeitsgrad", "Die beiden Bilder d\u00fcrfen sich nicht zu \u00e4hnlich sehen "
              "(sonst zu leicht) und nicht zu unterschiedlich (sonst geraten)."),
-            ("Wissensbasis-Pflege", "Jeder Eintrag braucht zwei sorgfältig formulierte englische "
-             "Bild-Beschreibungen &mdash; aufwendig, aber notwendig für Qualität."),
+            ("Wissensbasis-Pflege", "Jeder Eintrag braucht zwei sorgf\u00e4ltig formulierte englische "
+             "Bild-Beschreibungen &mdash; aufwendig, aber notwendig f\u00fcr Qualit\u00e4t."),
         ],
         "learnings": [
             "<b>JSON-Struktur entscheidend</b> &mdash; Jedes Teekesselchen hat <code>meaning_a</code> und "
             "<code>meaning_b</code> mit je einer deutschen Bezeichnung und einem englischen Bild-Prompt.",
-            "<b>Kuratierung ist King</b> &mdash; LLMs können Teekesselchen vorschlagen, aber die "
+            "<b>Kuratierung ist King</b> &mdash; LLMs k\u00f6nnen Teekesselchen vorschlagen, aber die "
             "finale Auswahl und Prompt-Formulierung braucht menschliches Urteil.",
         ],
     },
 
     "mathe_abstrakt": {
+        "icon": "\U0001f522",
+        "title": "Mathe I (Abstrakt)",
         "what": (
-            "Mathe Memory I trainiert Zahlenverständnis durch abstrakte Darstellungen. "
+            "Mathe Memory I trainiert Zahlenverst\u00e4ndnis durch abstrakte Darstellungen. "
             "Karte A zeigt eine Zahl (z.B. **5**), Karte B zeigt die entsprechende Menge "
             "als abstrakte Formen (z.B. 5 Kreise, 5 Sterne, 5 Herzen).\n\n"
-            "Der User wählt einen **Shape-Stil** (Kreise, Sterne, Herzen, Würfelaugen, "
-            "Finger oder Überraschung). Die Zahlen richten sich nach der Paarzahl: 1 bis 6, 8 oder 10."
+            "Der User w\u00e4hlt einen **Shape-Stil** (Kreise, Sterne, Herzen, W\u00fcrfelaugen, "
+            "Finger oder \u00dcberraschung). Die Zahlen richten sich nach der Paarzahl: 1&ndash;6, 1&ndash;8 oder 1&ndash;10."
         ),
         "how": [
-            ("1. Shape wählen", "Zur Wahl stehen 6 Shape-Optionen: Kreise, Sterne, Herzen, Würfelaugen, Finger, Überraschung."),
-            ("2. Shape laden", "<code>load_math_shape()</code> lädt die Shape-Definition aus <code>math_shapes.json</code>."),
-            ("3. Zahl-Prompts", "<code>build_number_prompt()</code> erzeugt Prompts für die Zahlenkarten (große, klare Ziffer)."),
-            ("4. Shape-Prompts", "<code>build_shapes_prompt()</code> erzeugt Prompts für die Shape-Karten (N Objekte, klar zählbar)."),
+            ("1. Shape w\u00e4hlen", "Zur Wahl stehen 6 Shape-Optionen: Kreise, Sterne, Herzen, W\u00fcrfelaugen, Finger, \u00dcberraschung."),
+            ("2. Shape laden", "<code>load_math_shape()</code> l\u00e4dt die Shape-Definition aus <code>math_shapes.json</code>."),
+            ("3. Zahl-Prompts", "<code>build_number_prompt()</code> erzeugt Prompts f\u00fcr die Zahlenkarten (gro\u00dfe, klare Ziffer)."),
+            ("4. Shape-Prompts", "<code>build_shapes_prompt()</code> erzeugt Prompts f\u00fcr die Shape-Karten (N Objekte, klar z\u00e4hlbar)."),
             ("5. Parallel generieren", "Alle Karten werden parallel via ThreadPoolExecutor generiert."),
         ],
         "prompt_engineering": [
-            "<b>Zählbarkeit</b> &mdash; Der Shape-Prompt betont <code>clearly countable, well-spaced</code> &mdash; "
-            "die Formen müssen einzeln abzählbar sein, nicht ineinander verschmelzen.",
-            "<b>Finger-Sonderlogik</b> &mdash; Zahlen 1&ndash;5 zeigen eine Hand, 6&ndash;10 zeigen zwei Hände. "
+            "<b>Z\u00e4hlbarkeit</b> &mdash; Der Shape-Prompt betont <code>clearly countable, well-spaced</code> &mdash; "
+            "die Formen m\u00fcssen einzeln abz\u00e4hlbar sein, nicht ineinander verschmelzen.",
+            "<b>Finger-Sonderlogik</b> &mdash; Zahlen 1&ndash;5 zeigen eine Hand, 6&ndash;10 zeigen zwei H\u00e4nde. "
             "Der Prompt beschreibt explizit <code>left hand 5 fingers + right hand N fingers</code>.",
             "<b>Zahlen-Klarheit</b> &mdash; Zahlenkarten betonen <code>clean standard shape, instantly recognizable</code> "
-            "und verbieten explizit Dekorationen, die die Lesbarkeit beeinträchtigen.",
+            "und verbieten explizit Dekorationen, die die Lesbarkeit beeintr\u00e4chtigen.",
             "<b>Konsistente Shapes</b> &mdash; Die <code>image_prompt_en</code> aus der JSON-Datei definiert das "
-            "exakte Aussehen jeder Form für konsistente Ergebnisse.",
-            "<b>Layout-Hints</b> &mdash; <code>_layout_hint(n)</code> gibt für jede Zahl eine explizite "
-            "Grid-Anordnung vor (z.B. <code>3 top row, 2 bottom row</code> für 5), damit die KI "
-            "die korrekte Anzahl nicht zufällig verteilt, sondern strukturiert anordnet.",
-            "<b>Würfelaugen-Prompts</b> &mdash; <code>_dice_prompt(n)</code> beschreibt exakte Pip-Positionen "
-            "pro Würfelseite. Ab 7 werden mehrere Würfel nebeneinander dargestellt (z.B. 6+1 für 7).",
+            "exakte Aussehen jeder Form f\u00fcr konsistente Ergebnisse.",
+            "<b>Layout-Hints</b> &mdash; <code>_layout_hint(n)</code> gibt f\u00fcr jede Zahl eine explizite "
+            "Grid-Anordnung vor (z.B. <code>3 top row, 2 bottom row</code> f\u00fcr 5), damit die KI "
+            "die korrekte Anzahl nicht zuf\u00e4llig verteilt, sondern strukturiert anordnet.",
+            "<b>W\u00fcrfelaugen-Prompts</b> &mdash; <code>_dice_prompt(n)</code> beschreibt exakte Pip-Positionen "
+            "pro W\u00fcrfelseite. Ab 7 werden mehrere W\u00fcrfel nebeneinander dargestellt (z.B. 6+1 f\u00fcr 7).",
             "<b>Strichlisten-Prompts</b> &mdash; <code>_tally_prompt(n)</code> nutzt das klassische System: "
             "4 senkrechte Striche + 1 diagonaler = 5. Gruppen werden getrennt dargestellt.",
             "<b>Domino-Prompts</b> &mdash; <code>_domino_prompt(n)</code> teilt die Zahl optimal auf zwei "
-            "Hälften auf (max 6 pro Hälfte). Ab 13 werden zwei Dominosteine verwendet.",
+            "H\u00e4lften auf (max 6 pro H\u00e4lfte). Ab 13 werden zwei Dominosteine verwendet.",
         ],
         "challenges": [
-            ("Zahlen-Styling vs. Lesbarkeit", "Wenn ein Thema gewählt wird, dürfen Farben sich anpassen, "
-             "aber die Ziffernform muss sauber bleiben. Gelöst durch explizites <code>Do NOT reshape the number</code>."),
+            ("Zahlen-Styling vs. Lesbarkeit", "Wenn ein Thema gew\u00e4hlt wird, d\u00fcrfen Farben sich anpassen, "
+             "aber die Ziffernform muss sauber bleiben. Gel\u00f6st durch explizites <code>Do NOT reshape the number</code>."),
             ("Finger-Darstellung", "LLMs haben Schwierigkeiten mit korrekter Finger-Anzahl. "
-             "Gelöst durch sehr explizite Hand-Beschreibungen im Prompt."),
-            ("Hohe Zahlen zählen", "Bei 15+ Objekten wird das Zählen im Bild schwierig. "
-             "Reihen/Grid-Anordnung und großzügiger Abstand helfen."),
+             "Gel\u00f6st durch sehr explizite Hand-Beschreibungen im Prompt."),
+            ("Hohe Zahlen z\u00e4hlen", "Bei 15+ Objekten wird das Z\u00e4hlen im Bild schwierig. "
+             "Reihen/Grid-Anordnung und gro\u00dfz\u00fcgiger Abstand helfen."),
         ],
         "learnings": [
             "<b>Shape-Datenbank statt Freitext</b> &mdash; Vordefinierte Shapes mit getesteten "
             "Prompt-Fragmenten liefern konsistentere Ergebnisse als freie Beschreibungen.",
             "<b>Negative Prompts wirken</b> &mdash; <code>no borders, no frames, no black edges</code> "
-            "verhindert unerwünschte visuelle Artefakte bei den Zahlenkarten.",
+            "verhindert unerw\u00fcnschte visuelle Artefakte bei den Zahlenkarten.",
         ],
     },
 
     "mathe_konkret": {
+        "icon": "\U0001f9ee",
+        "title": "Mathe II (Konkret)",
         "what": (
             "Mathe Memory II verwendet **reale Objekte** statt abstrakter Formen. "
             "Karte A zeigt eine Zahl, Karte B zeigt die entsprechende Menge "
-            "realer Gegenstände (z.B. 3 Tennisbälle, 7 Cupcakes).\n\n"
-            "Der User wählt ein **Thema** (z.B. Sport, Essen, Spielzeug), und das "
-            "System generiert per LLM passende, zählbare Objekte. Jede Zahl wird "
+            "realer Gegenst\u00e4nde (z.B. 3 Tennisb\u00e4lle, 7 Cupcakes).\n\n"
+            "Der User w\u00e4hlt ein **Thema** (z.B. Sport, Essen, Spielzeug), und das "
+            "System generiert per LLM passende, z\u00e4hlbare Objekte. Jede Zahl wird "
             "mit einem *anderen* Objekt gepaart."
         ),
         "how": [
-            ("1. Thema wählen", "Thema mit zählbaren Objekten anklicken oder einen eigenen Wunsch eingeben."),
-            ("2. Objekte generieren", "<code>generate_countable_objects()</code> nutzt Gemini Flash, um N zählbare Objekte zum Thema zu finden."),
+            ("1. Thema w\u00e4hlen", "Thema mit zählbaren Objekten anklicken oder einen eigenen Wunsch eingeben."),
+            ("2. Objekte generieren", "<code>generate_countable_objects()</code> nutzt Gemini Flash, um N z\u00e4hlbare Objekte zum Thema zu finden."),
             ("3. Zahl-Prompts", "<code>build_number_prompt()</code> erstellt Zahlenkarten mit optionalem Thema-Einfluss auf Farben."),
             ("4. Objekt-Prompts", "<code>build_real_objects_prompt()</code> erstellt Karten mit exakt N identischen Objekten."),
             ("5. Generieren & Paaren", "Zahl 1 &harr; Objekt A, Zahl 2 &harr; Objekt B, etc. Parallel generiert."),
         ],
         "prompt_engineering": [
-            "<b>Zählbare Objekte erzwingen</b> &mdash; Der Content-Prompt hat strenge Regeln: "
-            "Objekte müssen diskret, klein und einzeln zählbar sein. Elefanten oder Schwimmbäder sind verboten.",
-            "<b>Die Sache selbst, nicht Zubehör</b> &mdash; Wichtigste Regel im Prompt: Bei Thema <code>Schuhe</code> "
-            "Schuhtypen generieren (Sneaker, Stiefel), NICHT Schuh-Zubehör (Schnürsenkel, Schuhschnalle).",
+            "<b>Z\u00e4hlbare Objekte erzwingen</b> &mdash; Der Content-Prompt hat strenge Regeln: "
+            "Objekte m\u00fcssen diskret, klein und einzeln z\u00e4hlbar sein. Elefanten oder Schwimmb\u00e4der sind verboten.",
+            "<b>Die Sache selbst, nicht Zubeh\u00f6r</b> &mdash; Wichtigste Regel im Prompt: Bei Thema <code>Schuhe</code> "
+            "Schuhtypen generieren (Sneaker, Stiefel), NICHT Schuh-Zubeh\u00f6r (Schn\u00fcrsenkel, Schuhschnalle).",
             "<b>Anti-Cropping</b> &mdash; Explizite Anweisung: <code>all objects fully visible and not cropped or "
             "cut off at the edges</code> mit <code>generous margin</code> verhindert abgeschnittene Objekte.",
             "<b>Identische Objekte</b> &mdash; Der Prompt betont <code>identical</code> und <code>same type</code> &mdash; "
-            "5 Tennisbälle sollen 5 gleiche Tennisbälle sein, nicht 3 Tennisbälle und 2 Fußbälle.",
-            "<b>Thema-Kontext für Mehrdeutigkeiten</b> &mdash; <code>(in the context of {theme})</code> hilft dem "
-            "Bildgenerator bei mehrdeutigen Wörtern (z.B. <code>mouse</code> bei Thema Technik vs. Tiere).",
+            "5 Tennisb\u00e4lle sollen 5 gleiche Tennisb\u00e4lle sein, nicht 3 Tennisb\u00e4lle und 2 Fu\u00dfb\u00e4lle.",
+            "<b>Thema-Kontext f\u00fcr Mehrdeutigkeiten</b> &mdash; <code>(in the context of {theme})</code> hilft dem "
+            "Bildgenerator bei mehrdeutigen W\u00f6rtern (z.B. <code>mouse</code> bei Thema Technik vs. Tiere).",
             "<b>Layout-Hints</b> &mdash; Auch bei realen Objekten nutzt <code>build_real_objects_prompt()</code> "
-            "die <code>_layout_hint(n)</code>-Funktion für strukturierte Grid-Anordnungen, damit die "
-            "exakte Anzahl klar zählbar bleibt.",
+            "die <code>_layout_hint(n)</code>-Funktion f\u00fcr strukturierte Grid-Anordnungen, damit die "
+            "exakte Anzahl klar z\u00e4hlbar bleibt.",
         ],
         "challenges": [
-            ("Objekt-Auswahl-Qualität", "LLMs generierten Zubehör statt der Sache selbst "
-             "(Schuhschnallen statt Schuhe). Gelöst durch explizite Regel und Positiv-/Negativ-Beispiele."),
+            ("Objekt-Auswahl-Qualit\u00e4t", "LLMs generierten Zubeh\u00f6r statt der Sache selbst "
+             "(Schuhschnallen statt Schuhe). Gel\u00f6st durch explizite Regel und Positiv-/Negativ-Beispiele."),
             ("Objekt-Cropping", "Bei 7+ Objekten wurden Teile am Bildrand abgeschnitten. "
-             "Gelöst durch <code>generous margin</code> und explizite Anti-Cropping-Anweisung."),
+             "Gel\u00f6st durch <code>generous margin</code> und explizite Anti-Cropping-Anweisung."),
             ("Zahlenkarten-Deformation", "Zahlen wurden thematisch verformt (6 sah aus wie ein Schuh). "
-             "Gelöst durch explizites <code>Do NOT reshape the number to look like objects from the theme</code>."),
-            ("Schwarze Ränder", "Manche Zahlenkarten hatten unerwünschte schwarze Rahmen. "
-             "Gelöst durch <code>no borders, no frames, no black edges</code> im Prompt."),
+             "Gel\u00f6st durch explizites <code>Do NOT reshape the number to look like objects from the theme</code>."),
+            ("Schwarze R\u00e4nder", "Manche Zahlenkarten hatten unerw\u00fcnschte schwarze Rahmen. "
+             "Gel\u00f6st durch <code>no borders, no frames, no black edges</code> im Prompt."),
         ],
         "learnings": [
             "<b>Iteratives Prompt-Engineering</b> &mdash; Die Prompts wurden durch mehrere Test-Runden "
             "schrittweise verbessert. Jeder Testlauf offenbarte neue Edge Cases.",
-            "<b>Negative Anweisungen sind mächtig</b> &mdash; Explizite Verbote (<code>Do NOT reshape</code>, "
+            "<b>Negative Anweisungen sind m\u00e4chtig</b> &mdash; Explizite Verbote (<code>Do NOT reshape</code>, "
             "<code>no borders</code>) wirken oft besser als positive Anweisungen allein.",
             "<b>Beispiel-basiertes Prompting</b> &mdash; Gute und schlechte Beispiele im Content-Prompt "
-            "verbessern die LLM-Objekt-Auswahl massiv (Schuhe, Getränke).",
+            "verbessern die LLM-Objekt-Auswahl massiv (Schuhe, Getr\u00e4nke).",
         ],
     },
 
     "i18n": {
+        "icon": "\U0001f310",
+        "title": "Sprachen (i18n)",
         "what": (
-            "MEMOKI unterstützt mehrere Sprachen \u2013 aktuell **Deutsch** und **Englisch**. "
+            "MEMOKI unterst\u00fctzt mehrere Sprachen \u2013 aktuell **Deutsch** und **Englisch**. "
             "Das Sprachsystem (Internationalisierung, kurz *i18n*) ist so aufgebaut, dass "
-            "neue Sprachen mit minimalem Aufwand ergänzt werden können.\n\n"
-            "Alle Texte der Oberfläche, Meldungen und auch diese "
-            "Technik-Seiten liegen in separaten Sprachdateien. "
+            "neue Sprachen mit minimalem Aufwand erg\u00e4nzt werden k\u00f6nnen.\n\n"
+            "Alle UI-Texte, Meldungen, die Kurzanleitung und sogar die "
+            "Spielmodus-Dokumentation liegen in separaten Sprachdateien. "
             "Die Wissensbasis (Teekesselchen) ist ebenfalls sprachspezifisch: "
             "Deutsche Homonyme (Bank, Birne, Schloss) und englische Homonyme "
             "(Bat, Crane, Trunk) sind in getrennten JSON-Dateien gespeichert."
@@ -656,12 +736,13 @@ MODE_DATA = {
              "<code>STRINGS</code>-Dict und einer <code>MODE_DATA</code>-Struktur."),
             ("2. t()-Funktion", "<code>t(key, **kwargs)</code> liefert den String "
              "in der aktuellen Sprache. Platzhalter werden via <code>.format()</code> ersetzt. "
-             "Fehlende Keys geben den Key selbst zurück (Debugging)."),
-            ("3. Sprachwechsel", "Der Knopf oben rechts wechselt zwischen Deutsch und Englisch. Die Wahl steht in <code>st.session_state.lang</code>, Auswahl und Spiel bleiben erhalten."),
-            ("4. Sprachspezifische Wissensbasis", "<code>load_teekesselchen(count, lang)</code> lädt "
+             "Fehlende Keys geben den Key selbst zur\u00fcck (Debugging)."),
+            ("3. Sprachwechsel", "Der Knopf oben rechts wechselt zwischen Deutsch und Englisch "
+             "und speichert die Wahl in <code>st.session_state.lang</code>. Auswahl und Spiel bleiben erhalten."),
+            ("4. Sprachspezifische Wissensbasis", "<code>load_teekesselchen(count, lang)</code> l\u00e4dt "
              "automatisch <code>teekesselchen_{lang}.json</code> \u2013 "
              "mit Fallback auf die deutsche Datei."),
-            ("5. Bild-Prompts bleiben Englisch", "Unabhängig von der UI-Sprache sind alle "
+            ("5. Bild-Prompts bleiben Englisch", "Unabh\u00e4ngig von der UI-Sprache sind alle "
              "Bild-Prompts in der JSON auf Englisch (<code>prompt</code>-Feld), "
              "da die Bildgenerierung auf Englisch arbeitet."),
         ],
@@ -676,33 +757,36 @@ MODE_DATA = {
             "jeder Eintrag drei Felder: <code>de</code> (deutsches Label), "
             "<code>en</code> (englisches Label) und <code>prompt</code> "
             "(detaillierter Bild-Prompt auf Englisch).",
-            "<b>Motive erst auf Englisch</b> &mdash; Freie Motive entstehen auf Englisch, weil daraus die "
-            "Bild-Prompts werden. Nur die Kartennamen werden danach übersetzt.",
+            "<b>Bild-Prompts sprachunabhängig</b> &mdash; Motive aus freien Themen entstehen "
+            "auf Englisch, weil daraus die Bild-Prompts werden. Für die Anzeige werden "
+            "nur die Kartennamen übersetzt.",
         ],
         "challenges": [
             ("Homonyme sind sprachspezifisch",
-             "\"Schloss\" (Burg/Türschloss) hat kein englisches Äquivalent, "
-             "\"Bat\" (Fledermaus/Schläger) kein deutsches. "
-             "Lösung: Getrennte JSON-Dateien pro Sprache statt einer universellen."),
-            ("Fremde Schriftzeichen",
-             "Beim Übersetzen mischt das Modell vereinzelt fremde Schriftzeichen in ein Wort. "
-             "Lösung: Solche Wörter werden erkannt und bleiben englisch."),
+             "\"Schloss\" (Burg/T\u00fcrschloss) hat kein englisches \u00c4quivalent, "
+             "\"Bat\" (Fledermaus/Schl\u00e4ger) kein deutsches. "
+             "L\u00f6sung: Getrennte JSON-Dateien pro Sprache statt einer universellen."),
+            ("Streamlit-Version auf Cloud",
+             "Die eigene Oberfläche nutzt <code>st.components.v2</code> und braucht eine aktuelle Streamlit-Version. "
+             "Die Streamlit Cloud installierte früher ältere Versionen. "
+             "Lösung: Die Version ist in <code>requirements.txt</code> festgelegt (<code>==1.69.0</code>)."),
             ("Anzahl-Konsistenz",
-             "Die Auswahl nennt die Anzahl der Teekesselchen. Kommen neue dazu, "
-             "muss die Zahl in beiden Sprachen angepasst werden."),
+             "Die Auswahl nennt die Anzahl der Homonyme "
+             "(z.B. \"130 Teekesselchen\"). Bei jeder Ergänzung muss "
+             "diese Zahl in beiden Sprachen aktualisiert werden."),
         ],
         "learnings": [
-            "<b>Separate Wissensbasis > Übersetzung</b> &mdash; Homonyme lassen sich nicht "
-            "übersetzen \u2013 sie müssen pro Sprache kuratiert werden. "
+            "<b>Separate Wissensbasis > \u00dcbersetzung</b> &mdash; Homonyme lassen sich nicht "
+            "\u00fcbersetzen \u2013 sie m\u00fcssen pro Sprache kuratiert werden. "
             "Die getrennte JSON-Struktur (<code>teekesselchen_de.json</code> / "
             "<code>teekesselchen_en.json</code>) war die richtige Entscheidung.",
             "<b>Flache Strings skalieren besser</b> &mdash; Ein flaches Dict mit "
             "dot-notierten Keys ist einfacher zu pflegen als verschachtelte "
-            "Sprachbäume. Neue Keys können schnell ergänzt werden.",
+            "Sprachb\u00e4ume. Neue Keys k\u00f6nnen schnell erg\u00e4nzt werden.",
             "<b>Neue Sprache in 3 Schritten</b> &mdash; (1) Sprachdatei kopieren "
-            "und übersetzen, (2) in <code>i18n/__init__.py</code> registrieren, "
+            "und \u00fcbersetzen, (2) in <code>i18n/__init__.py</code> registrieren, "
             "(3) ggf. sprachspezifische Wissensbasis anlegen. "
-            "Das System ist für Erweiterung vorbereitet.",
+            "Das System ist f\u00fcr Erweiterung vorbereitet.",
         ],
     },
 }

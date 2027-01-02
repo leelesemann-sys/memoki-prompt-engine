@@ -4,7 +4,7 @@
 # Flat strings for t() lookups
 # ============================================================================
 
-STRINGS: dict = {
+STRINGS: dict[str, str] = {
 
     # ── Interface (frontend/memoki.js) ──
     "ui.title": "What kind of memory game would you like?",
@@ -14,14 +14,12 @@ STRINGS: dict = {
     "ui.step.play": "Play",
     "ui.help": "How it works",
     "ui.help_short": "Help",
-    "ui.help.guide": "Guide",
-    "ui.help.tech": "Technology",
-    "ui.help.back": "Back",
+    "ui.help.guide": "Quick guide",
+    "ui.help.back": "Close help",
+    "ui.help.prev": "Previous topic",
+    "ui.help.next": "Next topic",
     "ui.help.topics": "Topics",
-    "ui.help.guide_title": "How it works",
-    "ui.help.guide_lead": "Your own memory game in three steps.",
-    "ui.help.tech_title": "The technology behind it",
-    "ui.help.tech_lead": "How MEMOKI is built and what we learned along the way.",
+    "ui.help.guide_lead": "Quick guide and the full MEMOKI documentation.",
     "ui.help.create": "Choose game type, theme, style, audience and 6, 8 or 10 pairs. For your own ideas there is a free-text field.",
     "ui.help.cards": "Each picture appears as soon as it is done. If you don’t like one, create just that one again.",
     "ui.help.play": "Turn over two cards. If they match, they stay open. If not, they turn back after two seconds.",
@@ -359,59 +357,129 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
 
     "agent.context_header": "## CURRENT CONTEXT\n- Selected mode: {mode}\n- Pair count: {pair_count}\n",
 
-    # ── Hilfe, Technik-Teil (frontend/technik.py) ──
-    "hiw.arch.header": "Architecture",
-    "hiw.style.header": "Style and audience",
-    "hiw.i18n.header": "Languages",
-    "hiw.arch.intro": "MEMOKI combines five game types, three Gemini models and three curated knowledge bases. The interface runs in the browser, motifs and pictures are created on the server.",
-    "hiw.arch.pipeline_title": "From click to card set",
-    "hiw.arch.structure_title": "Project structure",
-    "hiw.arch.models_title": "AI models",
-    "hiw.mode.how_title": "Process",
-    "hiw.mode.details_prompts": "How the prompts are built",
-    "hiw.mode.details_i18n": "How the texts are organised",
-    "hiw.mode.challenges_title": "Challenges and solutions",
-    "hiw.mode.learnings_title": "Learnings",
-    "hiw.style.hybrid_desc": "MEMOKI has 10 predefined styles with tested prompt fragments. Three of them are offered as options. Any other style is possible through the free-text field.",
-    "hiw.style.how_it_works": "The function <code>resolve_style(style)</code> looks the style up in <code>STYLE_MAP</code>. If it is there, the tested fragment goes into the prompt. Otherwise the free description is used directly.",
-    "hiw.style.predefined_title": "Predefined styles",
-    "hiw.style.freetext_title": "Free styles",
-    "hiw.style.freetext_desc": "Gemini turns an idea into an English style description, for example:",
-    "hiw.style.audience_title": "Audiences",
-    "hiw.style.audience_desc": "Every image prompt gets matching additions:",
-    "hiw.arch.pipeline.options": "Options",
-    "hiw.arch.pipeline.content": "Pick the motifs",
-    "hiw.arch.pipeline.prompt_building": "Build the prompts",
-    "hiw.arch.pipeline.image_gen": "Create the pictures",
-    "hiw.arch.pipeline.deck_assembly": "Show and play",
-    "hiw.arch.pipeline.image_gen_desc": "Nano Banana 3 creates up to ten pictures at the same time. If one fails, Gemini 3.1 Flash Lite Image steps in.",
-    "hiw.arch.box.frontend": "Interface",
-    "hiw.arch.box.agent": "Generation",
-    "hiw.arch.box.generators": "Connection to Gemini",
-    "hiw.arch.box.prompts": "Prompts",
-    "hiw.arch.box.game_engine": "Cards",
-    "hiw.arch.box.knowledge": "Knowledge bases",
-    "hiw.arch.box.game_engine_desc": "<code>game/</code> &mdash; Card and card set including the ZIP download. The game itself runs in the browser.",
-    "hiw.arch.model.chat": "Gemini 3.5 Flash-Lite",
-    "hiw.arch.model.chat_desc": "Interprets free-text ideas, finds motifs and translates card names. Fast, affordable and good with language.",
-    "hiw.arch.model.image": "Nano Banana 3",
-    "hiw.arch.model.image_desc": "Creates the pictures. Counts accurately, costs little and delivers clean subjects.",
-    "hiw.arch.model.fallback": "Gemini 3.1 Flash Lite Image",
-    "hiw.arch.model.fallback_desc": "Steps in if the main model does not deliver a picture.",
-    "hiw.arch.pipeline.options_desc": "Game type, theme, style, audience and number of pairs are picked by click. Gemini 3.5 Flash-Lite turns a free-text idea into theme and style.",
-    "hiw.arch.pipeline.content_desc": "Depending on the mode, objects are generated via LLM or loaded from curated knowledge bases (Homonyms, Pairs, Shapes).",
-    "hiw.arch.pipeline.prompt_building_desc": "Specialized prompt builders create optimized image prompts with style, audience and mode-specific adjustments.",
+    # -- How-It-Works page -------------------------------------------------
+    "hiw.nav.architecture": "\U0001f3d7\ufe0f Architecture Overview",
+    "hiw.nav.classic": "\U0001f0cf Classic Memory",
+    "hiw.nav.paare": "\U0001f46b Pairs Memory",
+    "hiw.nav.teekesselchen": "\U0001f9c6 Teapot Memory",
+    "hiw.nav.mathe_abstrakt": "\U0001f522 Math I (Abstract)",
+    "hiw.nav.mathe_konkret": "\U0001f9ee Math II (Concrete)",
+    "hiw.nav.style": "\U0001f3a8 Style & Audience",
+    "hiw.nav.i18n": "\U0001f310 Languages (i18n)",
+
+    # Architecture page
+    "hiw.arch.header": "\U0001f3d7\ufe0f Architecture Overview",
+    "hiw.arch.subheader": "How MEMOKI works under the hood",
+    "hiw.arch.kpi_title": "\U0001f4ca At a Glance",
+    "hiw.arch.kpi.modes": "Game Modes",
+    "hiw.arch.kpi.styles": "Image Styles",
+    "hiw.arch.kpi.models": "Gemini Models",
+    "hiw.arch.kpi.knowledge": "Knowledge Bases",
+    "hiw.arch.pipeline_title": "\U0001f504 The MEMOKI Pipeline",
+    "hiw.arch.structure_title": "\U0001f4c1 Project Structure",
+    "hiw.arch.models_title": "\U0001f9e0 AI Models in Use",
+
+    # Mode page
+    "hiw.mode.subheader": "Game Mode Documentation &mdash; How it works and what we learned",
+    "hiw.mode.what_title": "\U0001f3af What it does",
+    "hiw.mode.how_title": "\u2699\ufe0f How it works",
+    "hiw.mode.pe_title": "\u270d\ufe0f Prompt Engineering",
+    "hiw.mode.challenges_title": "\U0001f527 Challenges & Solutions",
+    "hiw.mode.learnings_title": "\U0001f4a1 Learnings",
+
+    # Style page
+    "hiw.style.header": "\U0001f3a8 Style & Audience",
+    "hiw.style.subheader": "The hybrid style system and audience adaptation",
+    "hiw.style.hybrid_title": "\U0001f58c\ufe0f The Hybrid Style System",
+    "hiw.style.hybrid_desc": (
+        "MEMOKI uses a **hybrid** style system: 10 predefined styles "
+        "with optimized prompt fragments **plus** the ability to enter "
+        "any free-text style. Cartoon, photo and watercolor are offered directly, "
+        "everything else goes through the field for your own idea."
+    ),
+    "hiw.style.how_it_works": (
+        '<b>How it works:</b> The function <code>resolve_style(style)</code> checks '
+        'if the style exists in the <code>STYLE_MAP</code>. If yes, the optimized '
+        'prompt fragment is used. If not, the free text is inserted directly as '
+        'the style description in the prompt.'
+    ),
+    "hiw.style.predefined_title": "**Predefined Styles:**",
+    "hiw.style.audience_title": "\U0001f3af Audience Adaptation",
+    "hiw.style.audience_desc": (
+        "Every image prompt is automatically enriched with "
+        "audience-specific attributes:"
+    ),
+    "hiw.style.audience.children": "Kids",
+    "hiw.style.audience.teenagers": "Teenagers",
+    "hiw.style.audience.adults": "Adults",
+    "hiw.style.freetext_title": "\U0001f196 Free-Text Styles",
+    "hiw.style.freetext_desc": (
+        "Besides the predefined styles, users can enter any style they like. "
+        "Gemini phrases these as English style descriptions:"
+    ),
+    "hiw.style.user_says": 'User says: <b>"{input}"</b>',
+    "hiw.style.prompt_becomes": "Prompt becomes: <code>{output}</code>",
+    "hiw.style.learnings_title": "\U0001f4a1 Learnings",
+
+    # Architecture page content
+    "hiw.arch.pipeline.chat_agent": "🎛️ Options",
+    "hiw.arch.pipeline.chat_agent_desc": "Game type, theme, style, audience and number of pairs are picked by click. Gemini 3.5 Flash-Lite turns a free-text idea into theme and style.",
+    "hiw.arch.pipeline.content": "\U0001f4cb Content Generation",
+    "hiw.arch.pipeline.content_desc": (
+        "Depending on the mode, objects are generated via LLM or "
+        "loaded from curated knowledge bases (Homonyms, Pairs, Shapes)."
+    ),
+    "hiw.arch.pipeline.prompt_building": "\u270d\ufe0f Prompt Building",
+    "hiw.arch.pipeline.prompt_building_desc": (
+        "Specialized prompt builders create optimized image prompts "
+        "with style, audience and mode-specific adjustments."
+    ),
+    "hiw.arch.pipeline.image_gen": "\U0001f3a8 Image Generation",
+    "hiw.arch.pipeline.image_gen_desc": (
+        "Nano Banana 3 generates up to 10 card images in parallel via ThreadPoolExecutor. "
+        "If an image fails, Gemini 3.1 Flash Lite Image steps in."
+    ),
+    "hiw.arch.pipeline.deck_assembly": "\U0001f0cf Deck Assembly",
     "hiw.arch.pipeline.deck_assembly_desc": "Each picture appears as soon as it is done and can be renewed on its own. The game runs right in the browser.",
+
+    "hiw.arch.box.frontend": "\U0001f3ad Frontend",
     "hiw.arch.box.frontend_desc": "<code>app.py</code> and <code>frontend/</code> &mdash; Custom Streamlit component for options, cards and game. The game runs entirely in the browser.",
+    "hiw.arch.box.agent": "⚙️ Generation",
     "hiw.arch.box.agent_desc": "<code>game/generation.py</code> &mdash; Picks the motifs and creates the pictures in parallel in the background.",
-    "hiw.arch.box.generators_desc": "<code>tools/image.py</code> &mdash; Image generation via Gemini with style mapping and audience adaptation.<br><code>tools/content.py</code> &mdash; Content generation via LLM.",
-    "hiw.arch.box.prompts_desc": "<code>prompts/</code> &mdash; Specialized prompt builders per mode: Classic, Pairs, Homonyms, Math I, Math II. Each with its own optimizations and special cases.",
-    "hiw.arch.box.knowledge_desc": "<code>knowledge/</code> &mdash; Curated JSON files: Homonyms (words with 2 meanings), Pairs (logically related objects), Math Shapes (abstract forms).",
-    "hiw.style.learnings": [
-        "<b>Hybrid system is optimal</b> &mdash; Predefined styles guarantee quality, free text enables creativity.",
-        "<b>Style consistency across cards</b> &mdash; The style prompt must be strong enough to maintain a consistent look across 10 to 20 different subjects.",
-        "<b>Audience affects everything</b> &mdash; Not just colors change, but also shapes (rounder for kids) and details (finer for adults).",
-    ],
+    "hiw.arch.box.generators": "\U0001f5bc\ufe0f Generators",
+    "hiw.arch.box.generators_desc": (
+        "<code>tools/image.py</code> &mdash; Image generation via Gemini with "
+        "style mapping and audience adaptation.<br>"
+        "<code>tools/content.py</code> &mdash; Content generation via LLM, plus free-text ideas and the translation of card names."
+    ),
+    "hiw.arch.box.prompts": "\u270d\ufe0f Prompts",
+    "hiw.arch.box.prompts_desc": (
+        "<code>prompts/</code> &mdash; Specialized prompt builders per mode: "
+        "Classic, Pairs, Homonyms, Math I, Math II. Each with its own "
+        "optimizations and special cases."
+    ),
+    "hiw.arch.box.game_engine": "\U0001f3ae Game Engine",
+    "hiw.arch.box.game_engine_desc": (
+        "<code>game/</code> &mdash; Card (dataclass) and Deck (manage cards, ZIP download). "
+        "Game state, flip logic and match detection run in the browser (<code>frontend/memoki.js</code>)."
+    ),
+    "hiw.arch.box.knowledge": "\U0001f4da Knowledge Bases",
+    "hiw.arch.box.knowledge_desc": (
+        "<code>knowledge/</code> &mdash; Curated JSON files: "
+        "Homonyms (words with 2 meanings), Pairs (logically related "
+        "objects), Math Shapes (abstract forms)."
+    ),
+
+    "hiw.arch.models_table": """\
+| Model | Task | Why this model? |
+|-------|------|-----------------|
+| Gemini 3.5 Flash-Lite | Free-text ideas, object generation, translation | Fast, affordable, good language understanding |
+| Nano Banana 3 | Image generation (standard) | Accurate counting, low cost, clean subjects |
+| Gemini 3.1 Flash Lite Image | Image generation (fallback) | Steps in when the main model does not deliver an image |
+""",
+
+    # Footer
+    "hiw.footer": "MEMOKI &mdash; AI Memory Game Maker | Built with Streamlit & Google Gemini",
 }
 
 
@@ -421,6 +489,8 @@ Note: "shape" only needed for mathe_abstrakt, omit for other modes.
 
 MODE_DATA = {
     "classic": {
+        "icon": "\U0001f0cf",
+        "title": "Classic Memory",
         "what": (
             "In classic mode, MEMOKI generates image pairs for any theme you choose. "
             "The user names a theme (e.g. *Animals*, *Vehicles*, *Space*), and the system "
@@ -460,6 +530,8 @@ MODE_DATA = {
     },
 
     "paare": {
+        "icon": "\U0001f46b",
+        "title": "Pairs Memory",
         "what": (
             "In Pairs mode, card pairs consist of two *related* but *different* images. "
             "For example: Dog & Bone, Key & Lock, Needle & Thread.\n\n"
@@ -499,6 +571,8 @@ MODE_DATA = {
     },
 
     "teekesselchen": {
+        "icon": "\U0001f9c6",
+        "title": "Teapot Memory",
         "what": (
             "Homonyms are words with multiple meanings. "
             "For example: *Bank* (park bench vs. financial institution), *Bat* (animal vs. sports equipment), "
@@ -538,12 +612,14 @@ MODE_DATA = {
     },
 
     "mathe_abstrakt": {
+        "icon": "\U0001f522",
+        "title": "Math I (Abstract)",
         "what": (
             "Math Memory I trains number understanding through abstract representations. "
             "Card A shows a number (e.g. **5**), Card B shows the corresponding quantity "
             "as abstract shapes (e.g. 5 circles, 5 stars, 5 hearts).\n\n"
             "The user picks a **shape style** (Circles, Stars, Hearts, Dice pips, "
-            "Fingers or Surprise). The numbers follow the number of pairs: 1 to 6, 8 or 10."
+            "Fingers or Surprise). The numbers follow the number of pairs: 1&ndash;6, 1&ndash;8 or 1&ndash;10."
         ),
         "how": [
             ("1. Choose shape", "There are 6 shape options: Circles, Stars, Hearts, Dice pips, Fingers, Surprise."),
@@ -588,6 +664,8 @@ MODE_DATA = {
     },
 
     "mathe_konkret": {
+        "icon": "\U0001f9ee",
+        "title": "Math II (Concrete)",
         "what": (
             "Math Memory II uses **real objects** instead of abstract shapes. "
             "Card A shows a number, Card B shows the corresponding quantity "
@@ -639,13 +717,15 @@ MODE_DATA = {
     },
 
     "i18n": {
+        "icon": "\U0001f310",
+        "title": "Languages (i18n)",
         "what": (
             "MEMOKI supports multiple languages \u2013 currently **German** and **English**. "
             "The language system (internationalization, short *i18n*) is designed so that "
             "new languages can be added with minimal effort.\n\n"
-            "All interface texts, messages and these "
-            "technology pages live in separate language files. "
-            "The knowledge base (Homonyms) is also language-specific: "
+            "All UI texts, messages, the quick guide, and even the "
+            "game mode documentation live in separate language files. "
+            "The knowledge base (Teapot Memory) is also language-specific: "
             "German homonyms (Bank, Birne, Schloss) and English homonyms "
             "(Bat, Crane, Trunk) are stored in separate JSON files."
         ),
@@ -656,7 +736,8 @@ MODE_DATA = {
             ("2. t() function", "<code>t(key, **kwargs)</code> returns the string "
              "in the current language. Placeholders are replaced via <code>.format()</code>. "
              "Missing keys return the key itself (for debugging)."),
-            ("3. Language switch", "The button at the top right switches between German and English. The choice is stored in <code>st.session_state.lang</code>, options and game are kept."),
+            ("3. Language switch", "The button at the top right switches between German and English "
+             "and stores the choice in <code>st.session_state.lang</code>. Options and game are kept."),
             ("4. Language-specific knowledge base", "<code>load_teekesselchen(count, lang)</code> "
              "automatically loads <code>teekesselchen_{lang}.json</code> \u2013 "
              "with fallback to the German file."),
@@ -671,24 +752,27 @@ MODE_DATA = {
             "<b>Placeholder convention</b> &mdash; Dynamic values are inserted via "
             "<code>{pairs}</code>, <code>{wish}</code> etc. "
             "The <code>t()</code> function silently ignores missing placeholders.",
-            "<b>Prompt vs. label separation</b> &mdash; In the Homonyms JSON, "
+            "<b>Prompt vs. label separation</b> &mdash; In the Teapot Memory JSON, "
             "each entry has three fields: <code>de</code> (German label), "
             "<code>en</code> (English label), and <code>prompt</code> "
             "(detailed image prompt in English).",
-            "<b>Motifs start in English</b> &mdash; Free motifs are created in English because they become the "
-            "image prompts. Only the card names are translated afterwards.",
+            "<b>Image prompts are language-independent</b> &mdash; Motifs for free themes are created "
+            "in English because they become the image prompts. Only the card names are "
+            "translated for display.",
         ],
         "challenges": [
             ("Homonyms are language-specific",
              "\"Schloss\" (castle/door lock) has no English equivalent, "
              "\"Bat\" (animal/baseball bat) has no German one. "
              "Solution: Separate JSON files per language instead of one universal file."),
-            ("Foreign characters",
-             "When translating, the model occasionally mixes foreign characters into a word. "
-             "Solution: Such words are detected and stay in English."),
+            ("Streamlit version on Cloud",
+             "The custom interface uses <code>st.components.v2</code> and needs a current Streamlit version. "
+             "Streamlit Cloud used to install older versions. "
+             "Solution: The version is set in <code>requirements.txt</code> (<code>==1.69.0</code>)."),
             ("Count consistency",
-             "The options mention the number of homonyms. When entries are added, "
-             "the number has to be changed in both languages."),
+             "The options mention the number of homonyms "
+             "(e.g. \"119 homonyms\"). Every time entries are added, "
+             "this number must be updated in both languages."),
         ],
         "learnings": [
             "<b>Separate knowledge base > translation</b> &mdash; Homonyms cannot be "

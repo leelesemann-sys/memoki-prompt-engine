@@ -12,7 +12,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from frontend.technik import topics
+from frontend.docs import documentation
 from game.generation import CardSet, SetRequest
 from i18n import LANGUAGES, get_lang, set_lang, t
 from tools.content import load_pairs_themes
@@ -60,7 +60,7 @@ def _component():
         html='<div class="root"></div>',
         css=(FRONTEND / "memoki.css").read_text(encoding="utf-8"),
         js=js.replace("'__PICTURES__'", json.dumps(pictures))
-        .replace("'__TECHNIK__'", json.dumps({lang: topics(lang) for lang in LANGUAGES})),
+        .replace("'__DOCS__'", json.dumps({lang: documentation(lang) for lang in LANGUAGES})),
     )
 
 

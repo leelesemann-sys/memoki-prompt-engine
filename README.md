@@ -98,7 +98,7 @@ memoki-prompt-engine/
   frontend/
     memoki.js             Interface and game as a Streamlit component (st.components.v2)
     memoki.css            Design
-    technik.py            Technology part of the help, built from i18n/
+    docs.py               Documentation in the help, built from i18n/
     pictures/             Example cards for options and help
 
   agents/

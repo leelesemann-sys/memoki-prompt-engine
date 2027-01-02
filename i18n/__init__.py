@@ -27,7 +27,7 @@ LANG_OPTIONS = [
     ("en", "English"),
 ]
 
-# Technik-Texte je Spielart fuer die Hilfe (frontend/technik.py)
+# Dokumentation je Spielart fuer die Hilfe (frontend/docs.py)
 MODE_DATA: dict[str, dict] = {"de": de.MODE_DATA, "en": en.MODE_DATA}
 
 DEFAULT_LANG = "de"

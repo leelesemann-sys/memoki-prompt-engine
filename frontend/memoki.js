@@ -7,7 +7,7 @@
 const FONTS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap';
 const FLIP_BACK_MS = 2000;
 const PICTURES = '__PICTURES__'; // setzt app.py beim Laden ein
-const TECHNIK = '__TECHNIK__'; // ebenso, Themen je Sprache aus frontend/technik.py
+const DOCS = '__DOCS__'; // ebenso, Dokumentation je Sprache aus frontend/docs.py
 const apps = new WeakMap();
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -39,7 +39,7 @@ class MemokiApp {
   constructor(root) {
     this.root = root;
     this.view = 'create';
-    this.help = { from: 'create', tab: 'guide', topic: 'architecture' };
+    this.help = { from: 'create', topic: 'guide' };
     this.pick = { mode: 'classic', theme: {}, style: 'cartoon', audience: 'children', pairs: 10, wish: '' };
     this.newGame([]);
     root.addEventListener('click', (e) => this.onClick(e));
@@ -147,7 +147,6 @@ class MemokiApp {
       lang: () => this.send('lang', { lang: value }),
       help: () => this.openHelp(),
       help_back: () => { this.view = this.help.from; },
-      help_tab: () => { this.help.tab = value; },
       topic: () => { this.help.topic = value; },
       try: () => { pick.mode = value; this.view = 'create'; },
       zip: () => document.querySelector('.st-key-zip button')?.click(),
@@ -161,10 +160,10 @@ class MemokiApp {
     const before = this.view;
     actions[action]?.();
     this.draw();
-    if (this.view !== before || action === 'help_tab') this.toTop();
+    if (this.view !== before) this.toTop();
     if (action === 'topic') {
       // Wer weit unten ein anderes Thema wählt, soll an dessen Anfang landen
-      const doc = this.root.querySelector('.doc');
+      const doc = this.root.querySelector('.docs');
       if (doc.getBoundingClientRect().top < 0) doc.scrollIntoView();
     }
   }
@@ -260,12 +259,25 @@ class MemokiApp {
   }
 
   helpView() {
-    const { tab, topic } = this.help;
-    const tabs = ['guide', 'tech'].map((id) => `<button type="button" data-do="help_tab" data-value="${id}" aria-pressed="${id === tab}">${esc(this.t(`help.${id}`))}</button>`).join('');
+    const docs = DOCS[this.data.lang];
+    const topics = [{ id: 'guide', label: this.t('help.guide') }, ...docs.topics];
+    const topic = topics.find((x) => x.id === this.help.topic);
+    const mode = this.data.modes.find((m) => m.id === topic.id);
+    const turn = (step, key) => {
+      const other = topics[topics.indexOf(topic) + step];
+      return other ? `<button type="button" class="${key}" data-do="topic" data-value="${other.id}"><small>${esc(this.t(`help.${key}`))}</small>${esc(other.label)}</button>` : '';
+    };
     return `<main class="help">
-      <div class="head"><div><h1>${esc(this.t(`help.${tab}_title`))}</h1><p>${esc(this.t(`help.${tab}_lead`))}</p></div>
-        <div class="actions"><div class="switch">${tabs}</div><button type="button" class="btn" data-do="help_back">${esc(this.t('help.back'))}</button></div></div>
-      ${tab === 'guide' ? this.guide() : this.technik(topic)}
+      <div class="head"><div><h1>${esc(this.t('help'))}</h1><p>${esc(this.t('help.guide_lead'))}</p></div>
+        <div class="actions"><button type="button" class="btn" data-do="help_back">${esc(this.t('help.back'))}</button></div></div>
+      <div class="docs">
+        <div class="topics" role="group" aria-label="${esc(this.t('help.topics'))}">${topics.map((x) => `<button type="button" data-do="topic" data-value="${x.id}" aria-pressed="${x === topic}">${esc(x.label)}</button>`).join('')}</div>
+        <div class="page">
+          ${topic.html ? `<article class="doc">${topic.html}${mode ? `<button type="button" class="btn main" data-do="try" data-value="${mode.id}">${esc(this.t('help.try_label', { mode: mode.name }))}</button>` : ''}</article>` : `<div class="doc guide">${this.guide()}</div>`}
+          <div class="pager">${turn(-1, 'prev')}${turn(1, 'next')}</div>
+        </div>
+      </div>
+      <footer>${docs.footer}</footer>
     </main>`;
   }
 
@@ -279,15 +291,6 @@ class MemokiApp {
         <button type="button" class="chip" data-do="try" data-value="${m.id}" aria-label="${esc(this.t('help.try_label', { mode: m.name }))}">${esc(this.t('help.try'))}</button>
       </article>`).join('')}</div></section>
       <section class="block"><h2>${esc(this.t('help.faq'))}</h2><dl class="faq">${['time', 'wish', 'print', 'keep', 'missing', 'cancel'].map((id) => `<div><dt>${esc(this.t(`help.faq.${id}`))}</dt><dd>${esc(this.t(`help.faq.${id}_answer`))}</dd></div>`).join('')}</dl></section>`;
-  }
-
-  technik(selected) {
-    const topics = TECHNIK[this.data.lang];
-    const topic = topics.find((x) => x.id === selected);
-    return `<div class="docs">
-      <div class="topics" role="group" aria-label="${esc(this.t('help.topics'))}">${topics.map((x) => `<button type="button" data-do="topic" data-value="${x.id}" aria-pressed="${x.id === selected}">${esc(x.label)}</button>`).join('')}</div>
-      <article class="doc"><h2>${esc(topic.label)}</h2>${topic.html}</article>
-    </div>`;
   }
 
   playView() {
